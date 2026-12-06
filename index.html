@@ -254,6 +254,26 @@
       margin-bottom: 16px;
     }
 
+    .byline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 600 13px var(--fm);
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .byline a, footer a {
+      color: var(--cyan-300);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(125, 211, 252, 0.45);
+    }
+
+    .byline a:hover, footer a:hover {
+      color: #fff;
+      border-bottom-color: #fff;
+    }
+
     .pulse-led {
       width: 8px;
       height: 8px;
@@ -848,6 +868,7 @@
         <div>
           <div class="eyebrow"><span class="pulse-led"></span>Interactive Digital Electronics Lab</div>
           <h1>Explore <span class="accent">Digital Logic</span> in Real-Time 3D</h1>
+          <div class="byline">By <strong>Vertex HaleX</strong> · <a href="https://vertexhalex.com" target="_blank" rel="noopener">vertexhalex.com</a></div>
           <p class="hero-desc">
             Welcome to <strong>Circuit Lab</strong> — an interactive workspace uniting combinational logic gates, adders, multiplexers, latches, flip-flops, and live timing simulators under one unified blue lab bench.
           </p>
@@ -1059,7 +1080,7 @@
       </div>
 
       <footer>
-        <span><strong>Circuit Lab</strong> · Blue Theme Digital Logic Portal</span>
+        <span><strong>Circuit Lab</strong> · By <strong>Vertex HaleX</strong> (<a href="https://vertexhalex.com" target="_blank" rel="noopener">vertexhalex.com</a>)</span>
         <span>Menu Pages: Combinational Circuits Lab · Sequential Circuits Lab · Counter and Memory Lab</span>
       </footer>
     </section>
