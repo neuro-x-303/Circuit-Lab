@@ -1,0 +1,877 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#040b18;color:#eaf4ff}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sequential Circuits Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky topic strip over one long lesson; each topic = definition, Hinglish note, live circuit, timing simulator, truth table. */
+:root{
+  color-scheme:dark;
+  --bg:#040b18;--surface:#0a1934;--fg:#eaf4ff;--muted:#93b4d8;--line:rgba(56,189,248,0.22);--soft:#0f244a;
+  --accent:#38bdf8;--on:#fb923c;--q:#fb923c;--qn:#ea580c;--amb:#fbbf24;--clk:#60a5fa;--inp:#38bdf8;
+  --wire:#34517a;--hl:rgba(37,99,235,0.28);--warn:#f87171;--code:#07142b;
+  --fd:'Space Grotesk',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{background:#040b18;background-image:radial-gradient(ellipse 80% 55% at 72% 12%,rgba(37,99,235,0.22),transparent 65%),radial-gradient(ellipse 65% 45% at 15% 80%,rgba(14,165,233,0.12),transparent 60%),linear-gradient(180deg,#040b18 0%,#061227 55%,#030914 100%);background-attachment:fixed;color:var(--fg);font:15px/1.6 var(--fb);padding-inline:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.28;background-image:linear-gradient(to right,rgba(56,189,248,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,.07) 1px,transparent 1px);background-size:28px 28px}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--fd);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.01em}
+h2{font-size:clamp(22px,3.4vw,30px);margin-bottom:6px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+code,.mono{font-family:var(--fm);font-size:.92em}
+.hero{padding-block:34px 18px}
+.hero p{color:var(--muted);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:600 12px var(--fm);padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted)}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+nav.top div{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:thin}
+nav.top a{flex:none;font:500 13px var(--fb);color:var(--muted);text-decoration:none;padding:5px 11px;border-radius:99px}
+nav.top a:hover,nav.top a:focus-visible{background:var(--hl);color:var(--fg);outline:none}
+.sec{padding-top:40px;scroll-margin-top:56px}
+.sec>.sub{color:var(--muted);margin-bottom:14px}
+.def,.hing{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px;background:var(--surface);max-width:none}
+.def{border-left:4px solid var(--accent)}
+.hing{border-left:4px solid var(--amb)}
+.tag{display:block;font:700 11px var(--fm);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;color:var(--accent)}
+.hing .tag{color:var(--amb)}
+.def p:last-child,.hing p:last-child{margin-bottom:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:14px}
+.eq{font:600 15px var(--fm);background:var(--code);border-radius:6px;padding:8px 12px;display:inline-block;margin:2px 0 8px;overflow-wrap:anywhere}
+.fig{overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:300px;max-height:340px}
+svg text{fill:var(--fg);font-family:var(--fb)}
+svg .lb{font:600 13px var(--fm)}
+svg .gt{font:600 9px var(--fm);text-anchor:middle;fill:var(--muted)}
+svg .g{fill:var(--surface);stroke:var(--fg);stroke-width:1.6}
+svg .w{fill:none;stroke:var(--wire);stroke-width:2.4;stroke-linejoin:round;transition:stroke .12s}
+svg .w.on{stroke:var(--on)}
+svg .dot{fill:var(--fg)}
+svg .ln{fill:none;stroke:var(--fg);stroke-width:1.6}
+svg .bx{fill:var(--surface);stroke:var(--fg);stroke-width:1.8}
+svg .dash{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .st{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+svg .arr{fill:none;stroke:var(--muted);stroke-width:1.8}
+svg .small{font:500 11px var(--fm);fill:var(--muted)}
+svg .ind{fill:var(--surface);stroke:var(--wire);stroke-width:2.2}
+svg .ind.on{fill:var(--on);stroke:var(--on)}
+.runc{display:flex;gap:8px;flex-wrap:wrap}
+nav.top .btn{flex:none;margin-left:auto;padding:3px 12px;min-height:30px;font-size:12px}
+table{border-collapse:collapse;width:100%}
+.tw{overflow-x:auto}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:center;font-size:14px}
+th{background:var(--soft);font:600 13px var(--fm)}
+td{font-family:var(--fm)}
+td.x{color:var(--warn);font-weight:700}
+.tt tr.cur td{background:var(--hl);font-weight:700}
+.cmp td,.cmp th{text-align:left;font-family:var(--fb)}
+.cmp th{font-family:var(--fb)}
+.cap{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;min-width:0}
+.sim-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sim-head label{font:500 13px var(--fb);color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dname{font:700 14px var(--fd)}
+select{font:500 13px var(--fb);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;max-width:100%}
+.leds{display:flex;gap:8px;flex-wrap:wrap}
+.led{font:700 13px var(--fm);padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--soft);color:var(--muted);min-width:64px;text-align:center}
+.led.on{background:var(--q);border-color:var(--q);color:var(--surface)}
+.led.o1.on{background:var(--qn);border-color:var(--qn);color:#fff}
+.led.o2.on{background:var(--amb);border-color:var(--amb);color:#040b18}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px}
+.ins,.clkc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,.tg{font:600 13px var(--fm);border:1px solid var(--line);background:var(--soft);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer;min-height:36px}
+.btn:hover,.tg:hover{border-color:var(--accent)}
+.btn:focus-visible,.tg:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tg[aria-pressed="true"]{background:#1d4ed8;color:#fff;border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:#2563eb;color:#fff;border-color:var(--accent)}
+.btn[disabled]{opacity:.55;cursor:default}
+.note{font:500 13px var(--fm);background:var(--code);border-radius:6px;padding:7px 10px;margin:0 0 8px;max-width:none;min-height:2.3em;overflow-wrap:anywhere}
+canvas.tim{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);margin-bottom:10px}
+.kmap td,.kmap th{padding:4px 10px;font-size:13px}
+.kmap td.one{background:var(--hl);font-weight:700}
+.sdw svg{width:100%;height:auto;max-height:170px}
+.fb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.warn{color:var(--warn);font-weight:600}
+ul.pts{margin:0 0 10px;padding-left:20px;max-width:68ch}
+ul.pts li{margin-bottom:4px}
+.foot{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){svg .w{transition:none}}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <h1>Sequential Circuits Lab</h1>
+  <p>Latch se Flip-Flop tak: har topic mein English definition, Hinglish explanation, live circuit, timing diagram aur ek simulator jise aap khud chala sakte ho.</p>
+  <div class="chips"><span class="chip">SLC unit</span><span class="chip">5+2 hours</span><span class="chip">Latch · SR · Clocked SR · JK · Master-Slave JK · T · D</span><span class="chip">Conversion · Excitation tables</span></div>
+</header>
+
+<nav class="top" aria-label="Topics"><div>
+  <a href="#basics">Basics</a><a href="#latch">Latch</a><a href="#ff">Flip-flop</a><a href="#sr">Basic SR</a><a href="#csr">Clocked SR</a><a href="#jk">JK</a><a href="#msjk">Master-Slave JK</a><a href="#t">T</a><a href="#d">D</a><a href="#conv">Conversion</a><a href="#exc">Excitation</a><a href="#apps">Applications</a><a href="#rev">Revision</a><button type="button" class="btn" id="gp" aria-pressed="false">Pause all</button>
+</div></nav>
+
+<!-- ============ BASICS ============ -->
+<section class="sec" id="basics">
+  <h2>Sequential logic circuit</h2>
+  <p class="sub">Memory wala digital circuit.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>sequential logic circuit (SLC)</b> is a digital circuit whose output depends on the present inputs <i>and</i> on its stored past state. It is built from combinational logic plus memory elements (latches or flip-flops) connected in a feedback path.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Combinational circuit mein output sirf abhi ke input par depend karta hai. Sequential circuit mein output abhi ke input ke saath <b>pichli state</b> par bhi depend karta hai, kyunki circuit ke andar memory hoti hai. Ye memory feedback loop se banti hai: output wapas input side par aata hai aur state ko pakad ke rakhta hai.</p></div>
+  <div class="grid">
+    <div class="card fig">
+      <svg viewBox="0 0 520 220" role="img" aria-label="Block diagram of a sequential circuit">
+        <defs><marker id="ah0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+        <rect class="bx" x="170" y="30" width="170" height="80" rx="6"/><text x="255" y="66" text-anchor="middle" class="lb">Combinational</text><text x="255" y="84" text-anchor="middle" class="lb">logic</text>
+        <rect class="bx" x="170" y="150" width="170" height="52" rx="6"/><text x="255" y="174" text-anchor="middle" class="lb">Memory</text><text x="255" y="191" text-anchor="middle" class="small">flip-flops</text>
+        <path class="arr" d="M20,70 H170" marker-end="url(#ah0)"/><text x="22" y="62" class="lb">Inputs</text>
+        <path class="arr" d="M340,70 H500" marker-end="url(#ah0)"/><text x="400" y="62" class="lb">Outputs</text>
+        <path class="arr" d="M300,110 V150" marker-end="url(#ah0)"/><text x="306" y="136" class="small">next state</text>
+        <path class="arr" d="M210,150 V110" marker-end="url(#ah0)"/><text x="60" y="136" class="small">present state</text>
+        <path class="arr" d="M60,176 H170" marker-end="url(#ah0)"/><text x="22" y="172" class="lb">CLK</text>
+      </svg>
+      <p class="cap">Present state + inputs decide outputs and next state. The clock tells the memory when to update.</p>
+    </div>
+    <div class="card tw">
+      <table class="cmp"><thead><tr><th></th><th>Combinational</th><th>Sequential</th></tr></thead><tbody>
+        <tr><th>Output depends on</th><td>Present input only</td><td>Present input + past state</td></tr>
+        <tr><th>Memory</th><td>None</td><td>Latch / flip-flop</td></tr>
+        <tr><th>Feedback</th><td>No</td><td>Yes</td></tr>
+        <tr><th>Clock</th><td>Not needed</td><td>Usually (synchronous)</td></tr>
+        <tr><th>Examples</th><td>Adder, MUX, decoder</td><td>Register, counter, FSM</td></tr>
+      </tbody></table>
+      <p class="cap" style="margin-top:10px"><b>Synchronous</b>: state changes only on clock. <b>Asynchronous</b>: state changes whenever inputs change (latches).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LATCH ============ -->
+<section class="sec" id="latch">
+  <h2>Latch</h2>
+  <p class="sub">Sabse simple memory: do gates, cross-coupled.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>latch</b> is a level-sensitive <b>bistable</b> memory element. It has two stable states (Q = 0 or Q = 1) and keeps its state until the inputs force a change. It has no clock edge; its output can change as long as the inputs are active.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Latch ek aisa circuit hai jo ek bit yaad rakhta hai. Do NOR gates ek doosre ke output ko input bana lete hain (cross-coupled). <b>S</b> dabao to Q = 1 (set), <b>R</b> dabao to Q = 0 (reset), dono 0 ho to purani value hold. <b>S = R = 1</b> forbidden hai kyunki dono output 0 ho jaate hain aur release ke baad result unpredictable hota hai.</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-nor" viewBox="0 0 340 160" role="img" aria-label="SR latch made from two NOR gates"></svg><p class="cap">Live wires: orange means logic 1. Toggle S and R below and watch the signal travel through the loop.</p></div>
+  <div class="sim" data-devs="srlatch" data-circ="c-nor"></div>
+  <div class="grid">
+    <div class="card"><h3>Characteristic equation</h3><div class="eq">Q⁺ = S + R′·Q &nbsp; (S·R = 0)</div><p class="cap">Q⁺ means the next value of Q.</p><div class="kmap" data-t="SR"></div></div>
+    <div class="card"><h3>Exam points</h3><ul class="pts"><li>NOR latch: inputs are <b>active high</b>.</li><li>Forbidden input: S = R = 1.</li><li>No clock, so it is asynchronous.</li><li>Two stable states means bistable.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ FLIP-FLOP ============ -->
+<section class="sec" id="ff">
+  <h2>Flip-flop</h2>
+  <p class="sub">Latch + clock edge = flip-flop.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>flip-flop</b> is an <b>edge-triggered</b> bistable element that stores one bit and changes its output only at a specific edge of a clock (rising or falling). A latch, by contrast, is level-sensitive.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Latch tab tak "open" rehta hai jab tak enable/clock level high hai, to input badalne par output bhi badal sakta hai. Flip-flop sirf clock ke <b>edge</b> par ek photo kheenchta hai (sample leta hai) aur baaki time ignore karta hai. Isi liye flip-flop se bane circuits zyada predictable hote hain.</p></div>
+  <div class="grid">
+    <div class="card tw"><table class="cmp"><thead><tr><th></th><th>Latch</th><th>Flip-flop</th></tr></thead><tbody>
+      <tr><th>Trigger</th><td>Level</td><td>Edge</td></tr>
+      <tr><th>Clock</th><td>Enable / none</td><td>Clock edge</td></tr>
+      <tr><th>Transparent?</th><td>Yes, while enabled</td><td>No</td></tr>
+      <tr><th>Speed of change</th><td>Any time inputs change</td><td>Once per edge</td></tr>
+    </tbody></table></div>
+    <div class="card fig"><svg id="sym-edge" viewBox="0 0 420 140" role="img" aria-label="Positive and negative edge triggered symbols"></svg><p class="cap">Left: positive-edge triggered (triangle). Right: negative-edge triggered (triangle with bubble).</p></div>
+  </div>
+  <div class="card" style="margin-bottom:14px"><h3>Timing terms (definitions)</h3><ul class="pts">
+    <li><b>Setup time (tsu)</b>: the time the input must be stable <i>before</i> the active clock edge.</li>
+    <li><b>Hold time (th)</b>: the time the input must stay stable <i>after</i> the active clock edge.</li>
+    <li><b>Propagation delay (tpd)</b>: the time from the clock edge until the output changes.</li>
+    <li><b>Triggering</b>: level (while CLK = 1), positive edge (0 → 1), negative edge (1 → 0).</li></ul></div>
+  <p><b>Compare lab:</b> same D and CLK feed a latch, a rising-edge FF and a falling-edge FF. Change D while CLK is high and see which outputs follow.</p>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-cmp" viewBox="0 0 420 230" role="img" aria-label="A D latch and two D flip-flops sharing D and CLK"></svg><p class="cap">One D and one CLK feed all three. Watch which output wires change while CLK is high.</p></div>
+  <div class="sim" data-devs="compare" data-auto="1" data-circ="c-cmp"></div>
+</section>
+
+<!-- ============ BASIC SR ============ -->
+<section class="sec" id="sr">
+  <h2>Basic SR flip-flop</h2>
+  <p class="sub">NAND se bana SR latch: inputs active low.</p>
+  <div class="def"><span class="tag">Definition</span><p>The <b>basic SR flip-flop</b> (SR latch) has two inputs, <b>S (Set)</b> and <b>R (Reset)</b>, and two complementary outputs Q and Q′. The NAND version responds to <b>active-low</b> inputs S′ and R′.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>NAND gate ka output tab 1 hota hai jab koi bhi input 0 ho. Isliye NAND latch mein 0 dena matlab "action": S′ = 0 se Set, R′ = 0 se Reset. Dono 1 ho to hold. Dono 0 ho to invalid (Q = Q′ = 1).</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-nand" viewBox="0 0 340 160" role="img" aria-label="SR latch made from two NAND gates"></svg></div>
+  <div class="sim" data-devs="srnand" data-circ="c-nand"></div>
+  <div class="grid">
+    <div class="card tw"><h3>NOR vs NAND latch</h3><table class="cmp"><thead><tr><th></th><th>NOR</th><th>NAND</th></tr></thead><tbody>
+      <tr><th>Active level</th><td>High</td><td>Low</td></tr>
+      <tr><th>Hold</th><td>S = R = 0</td><td>S′ = R′ = 1</td></tr>
+      <tr><th>Invalid</th><td>S = R = 1</td><td>S′ = R′ = 0</td></tr>
+      <tr><th>Invalid outputs</th><td>Q = Q′ = 0</td><td>Q = Q′ = 1</td></tr>
+    </tbody></table></div>
+    <div class="card"><h3>Characteristic equation</h3><div class="eq">Q⁺ = S + R′·Q &nbsp; (S·R = 0)</div><p class="cap">Same equation, with S = (S′)′ and R = (R′)′.</p><div class="sdw" data-sd="SR"></div></div>
+  </div>
+</section>
+
+<!-- ============ CLOCKED SR ============ -->
+<section class="sec" id="csr">
+  <h2>Clocked SR flip-flop</h2>
+  <p class="sub">SR latch + enable/clock.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>clocked SR flip-flop</b> adds a clock (enable) input. The S and R inputs affect the output only when the clock is active. With level triggering it is a <b>gated SR latch</b>; with edge triggering it is a true flip-flop.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Pehle S, R seedhe latch ko control karte the. Ab do AND gates beech mein lagaye hain jo clock ke saath S aur R ko "gate" karte hain. CLK = 0 hone par S, R ignore. CLK = 1 par latch jaise kaam karta hai. Edge-triggered version sirf clock ke 0 → 1 moment par sample leta hai.</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-gsr" viewBox="0 0 380 180" role="img" aria-label="Gated SR latch"></svg></div>
+  <p><b>Level-triggered (gated) SR</b>: toggle CLK, then change S and R while CLK is 1.</p>
+  <div class="sim" data-devs="gsr" data-circ="c-gsr"></div>
+  <p><b>Edge-triggered SR</b>: output changes only at the rising edge, dashed line on the graph.</p>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-srff" viewBox="0 0 540 200" role="img" aria-label="Edge triggered SR flip-flop built as master and slave"></svg><p class="cap">Edge-triggered SR as master-slave: the master follows S, R while CLK = 0, and the slave copies it at the rising edge.</p></div>
+  <div class="sim" data-devs="srff" data-circ="c-srff"></div>
+  <div class="grid">
+    <div class="card fig"><svg id="sym-sr" viewBox="0 0 200 130" role="img" aria-label="Clocked SR symbol"></svg></div>
+    <div class="card"><h3>Characteristic equation</h3><div class="eq">Q⁺ = S + R′·Q &nbsp; (S·R = 0)</div><div class="kmap" data-t="SR"></div></div>
+  </div>
+</section>
+
+<!-- ============ JK ============ -->
+<section class="sec" id="jk">
+  <h2>JK flip-flop</h2>
+  <p class="sub">SR ka invalid state hata diya: ab 11 = toggle.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>JK flip-flop</b> is a clocked flip-flop with inputs J and K where J = K = 1 is allowed and makes the output <b>toggle</b>. J acts like Set and K like Reset.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>JK = SR + "11 allowed". J = 1, K = 0 se set; J = 0, K = 1 se reset; 00 se hold; <b>11 se output ulta ho jaata hai</b> (toggle). Internally S = J·Q′ aur R = K·Q hota hai, isliye S aur R kabhi ek saath 1 nahi hote.</p></div>
+  <div class="card fig" id="cf-jk" style="margin-bottom:14px"><svg id="c-jk" data-dev="jk" viewBox="0 0 540 190" role="img" aria-label="JK flip-flop built from a D flip-flop"></svg><svg id="c-jkl" data-dev="jklevel" viewBox="0 0 420 205" role="img" aria-label="Level triggered JK latch"></svg><p class="cap">The circuit changes with the device you select below. Edge JK: D = J·Q′ + K′·Q into a D flip-flop. Level JK: feedback straight into a gated latch, which is why it races.</p></div>
+  <div class="sim" data-devs="jk,jklevel" data-circ="cf-jk"></div>
+  <div class="warn" style="margin-bottom:10px">Try "JK, level-triggered" with J = K = 1 and CLK high: the output keeps toggling. That is the race-around condition.</div>
+  <div class="grid">
+    <div class="card"><h3>Characteristic equation</h3><div class="eq">Q⁺ = J·Q′ + K′·Q</div><div class="kmap" data-t="JK"></div></div>
+    <div class="card fig"><svg id="sym-jk" viewBox="0 0 200 130" role="img" aria-label="JK symbol"></svg><div class="sdw" data-sd="JK"></div></div>
+  </div>
+  <div class="def"><span class="tag">Race-around condition</span><p>In a level-triggered JK flip-flop with J = K = 1, if the clock stays high longer than the propagation delay, the output toggles repeatedly during that one pulse, so the final state is uncertain.</p></div>
+</section>
+
+<!-- ============ MASTER SLAVE ============ -->
+<section class="sec" id="msjk">
+  <h2>Master-Slave JK flip-flop</h2>
+  <p class="sub">Race-around ka solution.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>master-slave JK flip-flop</b> is two cascaded clocked SR latches. The <b>master</b> is enabled when CLK = 1 and the <b>slave</b> when CLK = 0 (through an inverter), so the output changes only at the falling edge of the clock.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Do latch peeche peeche: CLK = 1 par sirf <b>master</b> input leta hai aur slave band rehta hai, isliye output nahi badalta aur feedback stable rehta hai. CLK = 0 hote hi master band aur slave khul jaata hai, aur master ki value Q par aa jaati hai. Ek pulse mein ek hi change, to race-around nahi hota.</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-ms" viewBox="0 0 540 225" role="img" aria-label="Master slave JK block diagram"></svg><p class="cap">Qm is the master output (amber-orange). Q changes only when CLK falls.</p></div>
+  <div class="sim" data-devs="msjk" data-circ="c-ms"></div>
+  <div class="grid">
+    <div class="card"><h3>Ways to avoid race-around</h3><ul class="pts"><li>Master-slave construction.</li><li>Edge-triggered flip-flop.</li><li>Clock pulse narrower than propagation delay (hard to guarantee).</li></ul></div>
+    <div class="card"><h3>One more property</h3><p>While CLK = 1 the master can catch a short J or K pulse and keep it (<b>1s catching</b>). Keep J, K stable during CLK high.</p></div>
+  </div>
+</section>
+
+<!-- ============ T ============ -->
+<section class="sec" id="t">
+  <h2>T flip-flop</h2>
+  <p class="sub">Toggle flip-flop.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>T (toggle) flip-flop</b> has one data input T. If T = 1 the output toggles on the active clock edge; if T = 0 the output holds. It is a JK flip-flop with J and K tied together.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>T = 0 matlab "kuch mat karo", T = 1 matlab "ulta kar do" har clock edge par. T = 1 rakho to output ki frequency clock ki aadhi ho jaati hai, isliye ye counters aur frequency divider mein use hota hai.</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-t" viewBox="0 0 540 190" role="img" aria-label="T flip-flop built from a D flip-flop"></svg><p class="cap">T flip-flop from a D flip-flop: D = T ⊕ Q.</p></div>
+  <div class="sim" data-devs="tff" data-circ="c-t"></div>
+  <div class="grid">
+    <div class="card"><h3>Characteristic equation</h3><div class="eq">Q⁺ = T ⊕ Q = T·Q′ + T′·Q</div><div class="kmap" data-t="T"></div></div>
+    <div class="card fig"><svg id="sym-t" viewBox="0 0 200 130" role="img" aria-label="T symbol"></svg><div class="sdw" data-sd="T"></div></div>
+  </div>
+</section>
+
+<!-- ============ D ============ -->
+<section class="sec" id="d">
+  <h2>D flip-flop</h2>
+  <p class="sub">Data / Delay flip-flop.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>D (data or delay) flip-flop</b> copies the input D to the output Q at the active clock edge: Q⁺ = D. The output is the input delayed by one clock period.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Sabse simple: clock edge aaya, D ki value Q mein copy ho gayi. Beech mein D kitna bhi hilta rahe, farak nahi padta. Isliye registers aur memory mein D flip-flop sabse zyada use hota hai. SR se banane ke liye S = D, R = D′ lagao, to 11 kabhi aata hi nahi.</p></div>
+  <div class="card fig" id="cf-d" style="margin-bottom:14px"><svg id="c-dff" data-dev="dff" viewBox="0 0 540 200" role="img" aria-label="D flip-flop as two D latches, master and slave"></svg><svg id="c-dl" data-dev="dlatch" viewBox="0 0 400 180" role="img" aria-label="Gated D latch"></svg><p class="cap">D flip-flop = master D latch (open when CLK = 0) + slave D latch (open when CLK = 1). The circuit follows the device you select.</p></div>
+  <div class="sim" data-devs="dff,dlatch" data-circ="cf-d"></div>
+  <div class="grid">
+    <div class="card"><h3>Characteristic equation</h3><div class="eq">Q⁺ = D</div><div class="kmap" data-t="D"></div></div>
+    <div class="card fig"><svg id="sym-d" viewBox="0 0 200 130" role="img" aria-label="D symbol"></svg><div class="sdw" data-sd="D"></div></div>
+  </div>
+</section>
+
+<!-- ============ CONVERSION ============ -->
+<section class="sec" id="conv">
+  <h2>Conversion of flip-flops</h2>
+  <p class="sub">Ek flip-flop se doosra banana.</p>
+  <div class="def"><span class="tag">Definition</span><p><b>Flip-flop conversion</b> means designing extra combinational logic in front of an available (source) flip-flop so that it behaves like a different (target) flip-flop.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Maan lo tumhare paas sirf JK flip-flop hai par T chahiye. Target ke inputs (T, Q) se source ke inputs (J, K) nikalne wala logic design karte hain. Procedure hamesha ek jaisa hai.</p></div>
+  <div class="card" style="margin-bottom:14px"><h3>Procedure (5 steps)</h3><ol class="pts"><li>Write the characteristic table of the <b>target</b> flip-flop (inputs, Q, Q⁺).</li><li>Write the excitation table of the <b>source</b> flip-flop.</li><li>For every row, look up the source inputs needed to go from Q to Q⁺.</li><li>Simplify each source input with a K-map (X = don't care).</li><li>Draw the logic in front of the source flip-flop.</li></ol></div>
+  <p><b>Conversion lab:</b> pick a conversion. The table is built from the real tables, so you can see how each row was derived. Press CLK to confirm that the circuit behaves like the target.</p>
+  <div class="card" id="convpanel" style="margin-bottom:14px"></div>
+  <div class="sim" data-devs="CONV" data-panel="convpanel" data-circ="convpanel"></div>
+  <div class="card tw"><h3>All conversions at a glance</h3><table class="cmp" id="convall"></table></div>
+</section>
+
+<!-- ============ EXCITATION ============ -->
+<section class="sec" id="exc">
+  <h2>Excitation table</h2>
+  <p class="sub">Output badalna hai, to input kya dena hai?</p>
+  <div class="def"><span class="tag">Definition</span><p>An <b>excitation table</b> lists, for each required transition Q → Q⁺, the flip-flop input values that cause it. It is the reverse of the characteristic table, and it is the main tool for designing counters and for conversion. X means don't care.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Characteristic table batata hai "input diya, to next state kya?". Excitation table ulta batata hai "next state chahiye, to input kya dun?". Counter design karte waqt yehi table use hoti hai.</p></div>
+  <div class="card tw" style="margin-bottom:14px"><table id="exctable"></table></div>
+  <div class="card" style="margin-bottom:14px"><h3>Excitation finder</h3>
+    <div class="fb"><span>Present Q =</span><button type="button" class="tg" id="fq" aria-pressed="false">0</button><span>Next Q⁺ =</span><button type="button" class="tg" id="fqp" aria-pressed="true">1</button></div>
+    <div class="tw"><table id="finder"></table></div></div>
+  <h3 style="margin-bottom:8px">State diagrams</h3>
+  <div class="grid" id="sdgrid"></div>
+</section>
+
+<!-- ============ APPLICATIONS ============ -->
+<section class="sec" id="apps">
+  <h2>Applications</h2>
+  <p class="sub">Flip-flop kahan use hota hai.</p>
+  <div class="grid">
+    <div class="card"><h3>Registers</h3><p><b>Definition:</b> A register is a group of flip-flops that stores a binary word; a shift register also moves the bits by one position each clock.</p><p>Hinglish: n flip-flop = n bit ki memory. CPU registers aur data buffers.</p></div>
+    <div class="card"><h3>Counters</h3><p><b>Definition:</b> A counter is a sequential circuit that goes through a fixed sequence of states on clock pulses.</p><p>Hinglish: Clock ke pulses gin-na. Digital clock, timers, address generators.</p></div>
+    <div class="card"><h3>Frequency divider</h3><p><b>Definition:</b> A circuit that produces an output at a fraction of the input frequency; one T flip-flop divides by 2.</p><p>Hinglish: T = 1 wala FF frequency aadhi kar deta hai. n FF se f/2ⁿ.</p></div>
+    <div class="card"><h3>Memory cell</h3><p><b>Definition:</b> A circuit that stores one bit. SRAM cells are cross-coupled latches; register files use D flip-flops.</p><p>Hinglish: Cache aur register file ka basic block.</p></div>
+    <div class="card"><h3>Switch debouncing</h3><p><b>Definition:</b> Removing the multiple false transitions (bounce) a mechanical switch makes when pressed.</p><p>Hinglish: SR latch pehli transition pakad leta hai, baad ke bounces ignore.</p></div>
+    <div class="card"><h3>Synchronizer / pipeline</h3><p><b>Definition:</b> A D flip-flop that samples an input at the clock edge, aligning it to the clock domain and delaying it by one cycle.</p><p>Hinglish: Asynchronous signal ko clock ke saath align karna.</p></div>
+    <div class="card"><h3>Finite state machine</h3><p><b>Definition:</b> A sequential circuit with a finite number of states, whose next state depends on present state and input.</p><p>Hinglish: Traffic light, vending machine, protocol controller.</p></div>
+    <div class="card"><h3>Serial / parallel conversion</h3><p><b>Definition:</b> A shift register converts serial data to parallel (and back).</p><p>Hinglish: UART aur SPI jaise interfaces mein.</p></div>
+  </div>
+  <p><b>Live demo: 3-bit ripple counter.</b> Three T flip-flops (T = 1). Q0 is f/2, Q1 is f/4, Q2 is f/8.</p>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-rip" viewBox="0 0 570 180" role="img" aria-label="Three T flip-flops chained as a ripple counter"></svg></div>
+  <div class="sim" data-devs="ripple" data-auto="1" data-circ="c-rip"></div>
+  <div class="card fig"><h3>Switch debounce with an SR latch</h3><svg id="deb" viewBox="0 0 520 190" role="img" aria-label="Bouncing switch signal and clean latch output"></svg><p class="cap">Raw switch line (top) bounces; the latch output (bottom) switches once.</p></div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section class="sec" id="rev">
+  <h2>Revision sheet</h2>
+  <div class="card tw"><table class="cmp"><thead><tr><th>Type</th><th>Inputs</th><th>Characteristic equation</th><th>Special case</th></tr></thead><tbody>
+    <tr><th>SR</th><td>S, R</td><td>Q⁺ = S + R′Q</td><td>S = R = 1 invalid</td></tr>
+    <tr><th>JK</th><td>J, K</td><td>Q⁺ = JQ′ + K′Q</td><td>J = K = 1 toggles; race-around if level-triggered</td></tr>
+    <tr><th>D</th><td>D</td><td>Q⁺ = D</td><td>Delay by one clock</td></tr>
+    <tr><th>T</th><td>T</td><td>Q⁺ = T ⊕ Q</td><td>T = 1 toggles, f/2</td></tr>
+    <tr><th>Master-Slave JK</th><td>J, K, CLK</td><td>Same as JK</td><td>Output changes at falling edge</td></tr>
+  </tbody></table></div>
+  <p class="foot">Tip: timing diagrams ke dashed lines clock ke rising edges hain. Edge-triggered flip-flop ka output sirf in lines par badalta hai.</p>
+</section>
+
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const R2=()=>Math.random()<.5?1:0;
+const jkN=(J,K,q)=>J&&K?1-q:J?1:K?0:q;
+const SRC={SR:['S','R'],JK:['J','K'],D:['D'],T:['T']};
+
+/* ---------- characteristic / excitation ---------- */
+function tchar(t,i,q){
+  if(t==='SR'){const[S,R]=i;return S&&R?'X':S?1:R?0:q}
+  if(t==='JK')return jkN(i[0],i[1],q);
+  if(t==='D')return i[0];
+  return i[0]?1-q:q;
+}
+function exc(t,q,p){
+  if(t==='SR')return q?(p?['X',0]:[0,1]):(p?[1,0]:[0,'X']);
+  if(t==='JK')return q?(p?['X',0]:['X',1]):(p?[1,'X']:[0,'X']);
+  if(t==='D')return [p];
+  return [q^p];
+}
+function mkTable(t){
+  const names=SRC[t],n=names.length,rows=[];
+  for(let m=0;m<(1<<(n+1));m++){
+    const bits=[];for(let k=n;k>=0;k--)bits.push((m>>k)&1);
+    rows.push([...bits,tchar(t,bits.slice(0,n),bits[n])]);
+  }
+  return{cols:[...names,'Q','Q⁺'],rows,keyLen:n+1};
+}
+
+/* ---------- gate drawing helpers ---------- */
+function G(type,x,y){
+  const lab={nor:'NOR',or:'OR',nand:'NAND',and:'AND'}[type];let b;
+  if(type==='nor'||type==='or'){
+    b=`<path class="g" d="M${x},${y} Q${x+26},${y} ${x+42},${y+20} Q${x+26},${y+40} ${x},${y+40} Q${x+12},${y+20} ${x},${y}Z"/>`;
+    if(type==='nor')b+=`<circle class="g" cx="${x+46}" cy="${y+20}" r="4"/>`;
+  }else{
+    b=`<path class="g" d="M${x},${y} H${x+20} A20,20 0 0 1 ${x+20},${y+40} H${x}Z"/>`;
+    if(type==='nand')b+=`<circle class="g" cx="${x+44}" cy="${y+20}" r="4"/>`;
+  }
+  return b+`<text class="gt" x="${x+17}" y="${y+24}">${lab}</text>`;
+}
+const T=(x,y,s,c='lb')=>`<text class="${c}" x="${x}" y="${y}">${s}</text>`;
+const D=(x,y)=>`<circle class="dot" cx="${x}" cy="${y}" r="3.5"/>`;
+
+function latchCirc(id,kind){
+  const nor=kind==='nor',g=nor?'nor':'nand',ox=nor?200:198;
+  const top=nor?['R','R']:['S′','Sp'],bot=nor?['S','S']:['R′','Rp'];
+  $('#'+id).innerHTML=
+   `<path class="w" data-sig="${top[1]}" d="M30,30 H150"/><path class="w" data-sig="${bot[1]}" d="M30,130 H150"/>
+    <path class="w" data-sig="Q" d="M${ox},40 H300 M222,40 V72 H125 V110 H150"/>
+    <path class="w" data-sig="Qn" d="M${ox},120 H300 M234,120 V88 H135 V50 H150"/>
+    ${G(g,150,20)}${G(g,150,100)}${D(222,40)}${D(234,120)}
+    ${T(4,34,top[0])}${T(4,134,bot[0])}${T(306,44,'Q')}${T(306,124,'Q′')}`;
+}
+function gsrCirc(id){
+  $('#'+id).innerHTML=
+   `<path class="w" data-sig="R" d="M30,30 H100"/><path class="w" data-sig="S" d="M30,140 H100"/>
+    <path class="w" data-sig="EN" d="M30,85 H70 M70,85 V50 H100 M70,85 V120 H100"/>
+    <path class="w" data-sig="RE" d="M140,40 H190 V30 H230"/><path class="w" data-sig="SE" d="M140,130 H190 V140 H230"/>
+    <path class="w" data-sig="Q" d="M280,40 H350 M300,40 V80 H205 V120 H230"/>
+    <path class="w" data-sig="Qn" d="M280,130 H350 M312,130 V96 H215 V50 H230"/>
+    ${G('and',100,20)}${G('and',100,110)}${G('nor',230,20)}${G('nor',230,110)}
+    ${D(70,85)}${D(300,40)}${D(312,130)}
+    ${T(4,34,'R')}${T(4,144,'S')}${T(4,89,'CLK')}${T(356,44,'Q')}${T(356,134,'Q′')}`;
+}
+function msCirc(id){
+  $('#'+id).innerHTML=
+   `<path class="w" data-sig="J" d="M30,90 H60"/><path class="w" data-sig="K" d="M30,150 H60"/>
+    <path class="w" data-sig="JQn" d="M130,90 H170"/><path class="w" data-sig="KQ" d="M130,150 H170"/>
+    <path class="w" data-sig="CLK" d="M30,30 H225 V60 M225,30 H290"/>
+    <path class="w" data-sig="CLKn" d="M328,30 H405 V60"/>
+    <path class="w" data-sig="Qm" d="M280,90 H350"/><path class="w" data-sig="Qmn" d="M280,150 H350"/>
+    <path class="w" data-sig="Q" d="M460,90 H520 M480,90 V200 H110 V180"/>
+    <path class="w" data-sig="Qn" d="M460,150 H520 M500,150 V212 H80 V180"/>
+    <rect class="bx" x="60" y="60" width="70" height="120" rx="5"/>
+    ${T(68,96,'J·Q′','small')}${T(68,156,'K·Q','small')}${T(68,126,'AND','small')}
+    <rect class="bx" x="170" y="60" width="110" height="120" rx="5"/>${T(190,125,'MASTER')}${T(176,94,'S','small')}${T(176,154,'R','small')}
+    <rect class="bx" x="350" y="60" width="110" height="120" rx="5"/>${T(375,125,'SLAVE')}${T(356,94,'S','small')}${T(356,154,'R','small')}
+    <path class="g" d="M290,15 L320,30 L290,45Z"/><circle class="g" cx="324" cy="30" r="4"/>
+    ${D(225,30)}${D(480,90)}${D(500,150)}
+    ${T(4,94,'J')}${T(4,154,'K')}${T(4,34,'CLK')}${T(524,94,'Q')}${T(524,154,'Q′')}
+    ${T(236,50,'CLK','small')}${T(412,50,'CLK′','small')}`;
+}
+function dlCirc(id){
+  $('#'+id).innerHTML=
+   `<path class="w" data-sig="D" d="M14,30 H36 M24,30 V140 H100"/>
+    <path class="w" data-sig="Dn" d="M74,30 H100"/>
+    <path class="w" data-sig="EN" d="M52,85 H70 M70,85 V50 H100 M70,85 V120 H100"/>
+    <path class="w" data-sig="RE" d="M140,40 H190 V30 H230"/><path class="w" data-sig="SE" d="M140,130 H190 V140 H230"/>
+    <path class="w" data-sig="Q" d="M280,40 H350 M300,40 V80 H205 V120 H230"/>
+    <path class="w" data-sig="Qn" d="M280,130 H350 M312,130 V96 H215 V50 H230"/>
+    <path class="g" d="M36,15 L66,30 L36,45Z"/><circle class="g" cx="70" cy="30" r="4"/>
+    ${G('and',100,20)}${G('and',100,110)}${G('nor',230,20)}${G('nor',230,110)}
+    ${D(24,30)}${D(70,85)}${D(300,40)}${D(312,130)}
+    ${T(0,34,'D')}${T(28,89,'EN')}${T(356,44,'Q')}${T(356,134,'Q′')}`;
+}
+function jklCirc(id){
+  $('#'+id).innerHTML=
+   `<path class="w" data-sig="CLK" d="M34,86 H44 V40 H110 M44,86 V140 H110"/>
+    <path class="w" data-sig="K" d="M66,52 H110"/><path class="w" data-sig="J" d="M66,128 H110"/>
+    <path class="w" data-sig="R3" d="M150,40 H210 V30 H250"/><path class="w" data-sig="S3" d="M150,140 H250"/>
+    <path class="w" data-sig="Q" d="M300,40 H380 M320,40 V80 H225 V120 H250 M350,40 V8 H80 V28 H110"/>
+    <path class="w" data-sig="Qn" d="M300,130 H380 M330,130 V96 H235 V50 H250 M360,130 V192 H80 V152 H110"/>
+    ${G('and',110,20)}${G('and',110,120)}${G('nor',250,20)}${G('nor',250,110)}
+    ${D(44,86)}${D(320,40)}${D(350,40)}${D(330,130)}${D(360,130)}
+    ${T(2,90,'CLK')}${T(48,56,'K')}${T(48,132,'J')}${T(386,44,'Q')}${T(386,134,'Q′')}
+    ${T(116,17,'Q·CLK·K','small')}${T(116,174,'J·CLK·Q′','small')}`;
+}
+function msGen(id,ins){
+  const two=ins.length===2;
+  $('#'+id).innerHTML=
+   `<path class="w" data-sig="${ins[0]}" d="M30,90 H170"/>${two?`<path class="w" data-sig="${ins[1]}" d="M30,150 H170"/>`:''}
+    <path class="w" data-sig="CLK" d="M30,30 H100 M70,30 V8 H405 V60"/>
+    <path class="w" data-sig="CLKn" d="M138,30 H225 V60"/>
+    <path class="w" data-sig="Qm" d="M280,90 H350"/>${two?`<path class="w" data-sig="Qmn" d="M280,150 H350"/>`:''}
+    <path class="w" data-sig="Q" d="M460,90 H520"/><path class="w" data-sig="Qn" d="M460,150 H520"/>
+    <path class="g" d="M100,15 L130,30 L100,45Z"/><circle class="g" cx="134" cy="30" r="4"/>
+    <rect class="bx" x="170" y="60" width="110" height="120" rx="5"/>${T(190,125,'MASTER')}${T(184,148,'open: CLK=0','small')}
+    <rect class="bx" x="350" y="60" width="110" height="120" rx="5"/>${T(375,125,'SLAVE')}${T(364,148,'open: CLK=1','small')}
+    ${ins.map((n,i)=>T(176,94+i*60,n,'small')+T(356,94+i*60,i?n.replace('R','R'):n,'small')).join('')}
+    ${D(70,30)}${T(4,34,'CLK')}${ins.map((n,i)=>T(4,94+i*60,n)).join('')}${T(524,94,'Q')}${T(524,154,'Q′')}
+    ${T(236,50,'CLK′','small')}${T(412,50,'CLK','small')}`;
+}
+function cmpCirc(id){
+  const bx=(y,t)=>`<rect class="bx" x="140" y="${y}" width="110" height="62" rx="5"/>${T(168,y+36,t)}`;
+  $('#'+id).innerHTML=
+   `<path class="w" data-sig="D" d="M14,26 H140 M90,26 V170 H140 M90,98 H140"/>
+    <path class="w" data-sig="CLK" d="M14,198 H140 M60,198 V54 H140 M60,126 H140"/>
+    <path class="w" data-sig="QL" d="M250,41 H330"/><path class="w" data-sig="QP" d="M250,113 H330"/><path class="w" data-sig="QF" d="M250,185 H330"/>
+    ${bx(10,'D latch')}${bx(82,'D FF ↑')}${bx(154,'D FF ↓')}
+    <path class="ln" d="M140,76 L152,86 L140,96"/><path class="ln" d="M140,148 L152,158 L140,168"/>
+    <circle class="g" cx="134" cy="198" r="4"/>
+    ${D(90,26)}${D(90,98)}${D(60,198)}${D(60,126)}
+    ${T(2,30,'D')}${T(2,202,'CLK')}${T(336,45,'Q latch')}${T(336,117,'Q ↑')}${T(336,189,'Q ↓')}
+    ${T(158,24,'level','small')}${T(158,96,'rise','small')}${T(158,168,'fall','small')}`;
+}
+function ripCirc(id){
+  const ff=(x,i)=>`<rect class="bx" x="${x}" y="40" width="80" height="90" rx="5"/>${T(x+22,92,'T FF')}${T(x+8,56,'FF'+i,'small')}<path class="ln" d="M${x},95 L${x+12},105 L${x},115"/>`;
+  $('#'+id).innerHTML=
+   `<path class="w" data-sig="ONE" d="M50,20 H415 M95,20 V40 M255,20 V40 M415,20 V40"/>
+    <path class="w" data-sig="CLK" d="M34,105 H70"/>
+    <path class="w" data-sig="Q0n" d="M150,105 H230"/><path class="w" data-sig="Q1n" d="M310,105 H390"/><path class="w" data-sig="Q2n" d="M470,105 H500"/>
+    <path class="w" data-sig="Q0" d="M150,65 H200"/><path class="w" data-sig="Q1" d="M310,65 H360"/><path class="w" data-sig="Q2" d="M470,65 H520"/>
+    ${ff(70,0)}${ff(230,1)}${ff(390,2)}
+    ${T(4,24,'T=1')}${T(4,109,'CLK')}
+    ${T(204,69,'Q0')}${T(204,84,'f/2','small')}${T(364,69,'Q1')}${T(364,84,'f/4','small')}${T(524,69,'Q2')}${T(524,84,'f/8','small')}
+    ${T(504,109,'Q2′')}${T(168,100,'Q0′','small')}${T(328,100,'Q1′','small')}`;
+}
+function symbol(id,ins,neg){
+  const n=ins.length;
+  let s=`<rect class="bx" x="60" y="10" width="80" height="110" rx="3"/>`;
+  ins.forEach((nm,i)=>{const y=n===1?35:35+i*30;s+=`<path class="ln" d="M20,${y} H60"/>${T(4,y+4,nm)}`});
+  s+=`<path class="ln" d="M60,85 L74,95 L60,105"/><path class="ln" d="M${neg?26:20},95 H60"/>`;
+  if(neg)s+=`<circle class="g" cx="56" cy="95" r="4" style="stroke-width:1.4"/>`;
+  s+=`${T(8,99,'CLK')}<path class="ln" d="M140,35 H180"/><path class="ln" d="M140,95 H180"/>${T(184,39,'Q')}${T(184,99,'Q′')}`;
+  return s;
+}
+function symEdge(){
+  const a=symbol('',['D'],false),b=symbol('',['D'],true);
+  $('#sym-edge').innerHTML=`<g transform="translate(0,0) scale(.95)">${a}</g><g transform="translate(215,0) scale(.95)">${b}</g>`;
+}
+function stateDiag(lab){
+  const id='ah'+Math.random().toString(36).slice(2,6);
+  const t=(x,y,s)=>`<text class="small" x="${x}" y="${y}" text-anchor="middle">${s}</text>`;
+  return `<svg viewBox="0 -14 320 140" role="img" aria-label="State diagram"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <circle class="st" cx="80" cy="70" r="28"/><circle class="st" cx="240" cy="70" r="28"/>
+  <text class="lb" x="80" y="75" text-anchor="middle">Q=0</text><text class="lb" x="240" y="75" text-anchor="middle">Q=1</text>
+  <path class="arr" d="M60,50 C40,0 120,0 100,50" marker-end="url(#${id})"/>${t(80,-4,lab[0])}
+  <path class="arr" d="M220,50 C200,0 280,0 260,50" marker-end="url(#${id})"/>${t(240,-4,lab[3])}
+  <path class="arr" d="M108,60 H212" marker-end="url(#${id})"/>${t(160,52,lab[1])}
+  <path class="arr" d="M212,82 H108" marker-end="url(#${id})"/>${t(160,102,lab[2])}</svg>`;
+}
+const SD={SR:['S R = 0 X','S R = 1 0','S R = 0 1','S R = X 0'],JK:['J K = 0 X','J K = 1 X','J K = X 1','J K = X 0'],D:['D = 0','D = 1','D = 0','D = 1'],T:['T = 0','T = 1','T = 1','T = 0']};
+function kmap(t){
+  const M={SR:{c:['00','01','11','10'],h:'SR',r:[[0,0,'X',1],[1,0,'X',1]]},JK:{c:['00','01','11','10'],h:'JK',r:[[0,0,1,1],[1,0,0,1]]},D:{c:['0','1'],h:'D',r:[[0,1],[0,1]]},T:{c:['0','1'],h:'T',r:[[0,1],[1,0]]}}[t];
+  return `<div class="tw"><table><thead><tr><th>Q \\ ${M.h}</th>${M.c.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${M.r.map((r,i)=>`<tr><th>${i}</th>${r.map(v=>`<td class="${v===1?'one':v==='X'?'x':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="cap">K-map of Q⁺. Highlighted cells are 1.</p>`;
+}
+
+/* ---------- conversions ---------- */
+const CV=[
+ ['JK','T',i=>[i[0],i[0]],['J = T','K = T']],
+ ['JK','D',i=>[i[0],1-i[0]],['J = D','K = D′']],
+ ['JK','SR',i=>[i[0],i[1]],['J = S','K = R']],
+ ['SR','JK',(i,q)=>[i[0]&&!q,i[1]&&q],['S = J·Q′','R = K·Q']],
+ ['SR','D',i=>[i[0],1-i[0]],['S = D','R = D′']],
+ ['SR','T',(i,q)=>[i[0]&&!q,i[0]&&q],['S = T·Q′','R = T·Q']],
+ ['D','T',(i,q)=>[i[0]^q],['D = T ⊕ Q']],
+ ['D','JK',(i,q)=>[(i[0]&&!q)||(!i[1]&&q)],['D = J·Q′ + K′·Q']],
+ ['D','SR',(i,q)=>[i[0]||(!i[1]&&q)],['D = S + R′·Q']],
+ ['T','D',(i,q)=>[i[0]^q],['T = D ⊕ Q']],
+ ['T','JK',(i,q)=>[(i[0]&&!q)||(i[1]&&q)],['T = J·Q′ + K·Q']],
+ ['T','SR',(i,q)=>[(i[0]&&!q)||(i[1]&&q)],['T = S·Q′ + R·Q']]
+];
+const CONVIDS=[];
+const DEVS={};
+
+function convTable(from,to){
+  const tn=SRC[to],n=tn.length,rows=[];
+  for(let m=0;m<(1<<(n+1));m++){
+    const bits=[];for(let k=n;k>=0;k--)bits.push((m>>k)&1);
+    const q=bits[n],qp=tchar(to,bits.slice(0,n),q);
+    const src=qp==='X'?SRC[from].map(()=> 'X'):exc(from,q,qp);
+    rows.push([...bits,qp,...src]);
+  }
+  return{cols:[...tn,'Q','Q⁺',...SRC[from]],rows,keyLen:n+1};
+}
+CV.forEach(([from,to,f,eqs])=>{
+  const id=`conv-${from}-${to}`;CONVIDS.push(id);
+  DEVS[id]={id,label:`${to} flip-flop built from ${from}`,conv:true,from,to,eqs,
+    inputs:SRC[to],def:SRC[to].map(()=>0),clk:true,outs:['Q','Q′'],extra:SRC[from].map(n=>n+'*'),
+    init:()=>({q:0,qn:1,key:null,src:SRC[from].map(()=>0),msg:'Set the target inputs, then toggle CLK.'}),
+    outv:st=>[st.q,1-st.q],
+    table:convTable(from,to),
+    cap:'Columns after Q⁺ are the source inputs worked out from the excitation table.',
+    step(st,i,c,pc){
+      if(c&&!pc){
+        const q0=st.q,s=f(i,q0).map(v=>+!!v);
+        const qn=tchar(from,s,q0),ex=tchar(to,i,q0);
+        st.q=qn;st.key=i.join('')+q0;
+        st.msg=`Rising edge: ${from} inputs ${SRC[from].map((n,k)=>n+'='+s[k]).join(', ')} → Q ${q0}→${qn}. `+(ex==='X'?'Target input combination is invalid.':ex===qn?`Matches ${to} flip-flop ✓`:'Mismatch ✗');
+      }
+      st.src=f(i,st.q).map(v=>+!!v);
+    }};
+});
+
+/* ---------- devices ---------- */
+function srApply(st,S,R){
+  if(S&&R){st.q=0;st.qn=0;st.inv=1;return 'S=R=1 → INVALID: both outputs forced to 0'}
+  if(st.inv&&!S&&!R){st.q=R2();st.qn=1-st.q;st.inv=0;return 'Released from 11 to 00: race, Q is unpredictable'}
+  st.inv=0;if(S)st.q=1;else if(R)st.q=0;st.qn=1-st.q;
+  return S?'SET → Q = 1':R?'RESET → Q = 0':'HOLD → remembers Q = '+st.q;
+}
+const base=()=>({q:0,qn:1,inv:0,key:null,msg:'Toggle the inputs and the clock.'});
+const outQ=st=>[st.q,st.qn];
+const jkDesc=(J,K)=>J&&K?'toggle':J?'set':K?'reset':'no change';
+
+DEVS.srlatch={id:'srlatch',label:'SR latch (NOR)',inputs:['S','R'],def:[0,0],clk:false,outs:['Q','Q′'],init:base,outv:outQ,
+  table:{cols:['S','R','Q','Q⁺'],rows:[[0,0,0,0],[0,0,1,1],[0,1,0,0],[0,1,1,0],[1,0,0,1],[1,0,1,1],[1,1,0,'X'],[1,1,1,'X']],keyLen:3},
+  cap:'X = forbidden input combination.',
+  step(st,[S,R]){const q0=st.q;st.key=`${S}${R}${q0}`;st.msg=srApply(st,S,R)}};
+DEVS.srnand={id:'srnand',label:'SR latch (NAND, active low)',inputs:['S′','R′'],def:[1,1],clk:false,outs:['Q','Q′'],init:base,outv:outQ,
+  table:{cols:['S′','R′','Q','Q⁺'],rows:[[1,1,0,0],[1,1,1,1],[0,1,0,1],[0,1,1,1],[1,0,0,0],[1,0,1,0],[0,0,0,'X'],[0,0,1,'X']],keyLen:3},
+  cap:'S′ and R′ are active low. X = forbidden.',
+  step(st,[a,b]){
+    const q0=st.q;st.key=`${a}${b}${q0}`;
+    if(!a&&!b){st.q=1;st.qn=1;st.inv=1;st.msg='S′=R′=0 → INVALID: both outputs 1'}
+    else if(st.inv&&a&&b){st.q=R2();st.qn=1-st.q;st.inv=0;st.msg='Released from 00 to 11: race, Q is unpredictable'}
+    else{st.inv=0;if(!a)st.q=1;else if(!b)st.q=0;st.qn=1-st.q;st.msg=!a?'SET → Q = 1':!b?'RESET → Q = 0':'HOLD → remembers Q = '+st.q}
+  }};
+DEVS.dlatch={id:'dlatch',label:'D latch (level, transparent)',inputs:['D'],def:[0],clk:true,outs:['Q','Q′'],init:base,outv:outQ,
+  table:mkTable('D'),cap:'Valid while CLK = 1. When CLK = 0 the latch holds.',
+  step(st,[d],c){
+    if(c){st.key=`${d}${st.q}`;st.q=d;st.qn=1-d;st.msg='CLK = 1: latch is transparent, Q follows D'}
+    else st.msg='CLK = 0: latch closed, holds Q = '+st.q}};
+DEVS.gsr={id:'gsr',label:'Clocked SR (level triggered, gated)',inputs:['S','R'],def:[0,0],clk:true,outs:['Q','Q′'],init:base,outv:outQ,
+  table:mkTable('SR'),cap:'Rows apply while CLK = 1. X = forbidden.',
+  step(st,[S,R],c){
+    if(c){st.key=`${S}${R}${st.q}`;st.msg='CLK = 1: '+srApply(st,S,R)}
+    else st.msg='CLK = 0: S and R ignored. '+srApply(st,0,0)}};
+DEVS.srff={id:'srff',label:'Clocked SR (rising-edge triggered)',inputs:['S','R'],def:[0,0],clk:true,outs:['Q','Q′','Qm'],
+  init:()=>({q:0,qn:1,qm:0,inv:0,key:null,msg:'Master follows S, R while CLK = 0. Q updates at the rising edge.'}),
+  outv:st=>[st.q,st.qn,st.qm],
+  table:mkTable('SR'),cap:'Row is chosen at the rising clock edge. X = forbidden.',
+  step(st,[S,R],c,pc){
+    if(!c){if(S&&R){st.qm=R2();st.inv=1}else{st.inv=0;if(S)st.qm=1;else if(R)st.qm=0}}
+    if(c&&!pc){
+      const q0=st.q,ex=S&&R?'X':S?1:R?0:q0;
+      st.q=st.qm;st.qn=1-st.q;
+      st.key=(ex==='X'||ex===st.q)?`${S}${R}${q0}`:null;
+      st.msg=ex==='X'?'Rising edge with S=R=1 → INVALID, Q undefined':'Rising edge: slave copies master, Q = '+st.q;
+    }}};
+DEVS.jklevel={id:'jklevel',label:'JK, level triggered (shows race-around)',inputs:['J','K'],def:[1,1],clk:true,outs:['Q','Q′'],init:base,outv:outQ,
+  table:mkTable('JK'),cap:'With J = K = 1 and CLK high, Q keeps toggling every delay.',
+  step(st,[J,K],c){
+    if(c){st.q=jkN(J,K,st.q);st.qn=1-st.q;st.msg=J&&K?'RACE-AROUND: J=K=1 and CLK=1, Q toggles again and again':'CLK = 1: '+jkDesc(J,K)}
+    else st.msg='CLK = 0: holds Q = '+st.q}};
+DEVS.jk={id:'jk',label:'JK flip-flop (rising edge)',inputs:['J','K'],def:[0,0],clk:true,outs:['Q','Q′'],extra:['D*'],
+  init:()=>({q:0,qn:1,key:null,src:[0],msg:'Toggle the inputs and the clock.'}),outv:outQ,
+  table:mkTable('JK'),cap:'Row is chosen at the rising clock edge. D* is the logic output feeding the D flip-flop.',
+  step(st,[J,K],c,pc){
+    const q0=st.q,s0=+!!((J&&!q0)||(!K&&q0));
+    if(c&&!pc){st.key=`${J}${K}${q0}`;st.q=s0;st.qn=1-s0;st.msg=`Rising edge: J=${J}, K=${K} → ${jkDesc(J,K)}, Q ${q0}→${st.q}`}
+    st.src=[+!!((J&&!st.q)||(!K&&st.q))]}};
+DEVS.msjk={id:'msjk',label:'Master-Slave JK (output on falling edge)',inputs:['J','K'],def:[0,0],clk:true,outs:['Q','Q′','Qm'],
+  init:()=>({q:0,qn:1,qm:0,key:null,msg:'CLK = 1 loads the master. CLK = 0 copies it to the slave.'}),
+  outv:st=>[st.q,1-st.q,st.qm],
+  table:mkTable('JK'),cap:'Row is chosen at the falling edge, when the slave takes the master value.',
+  step(st,[J,K],c,pc){
+    const q=st.q;
+    if(c){const s=J&&!q,r=K&&q;if(s)st.qm=1;else if(r)st.qm=0;st.msg=`CLK = 1: master loads (Qm = ${st.qm}); slave is isolated, Q stays ${q}`}
+    if(!c&&pc){st.key=st.qm===jkN(J,K,q)?`${J}${K}${q}`:st.key;st.q=st.qm;st.qn=1-st.q;st.msg=`Falling edge: slave copies master → Q = ${st.q}`}}};
+DEVS.tff={id:'tff',label:'T flip-flop (rising edge)',inputs:['T'],def:[1],clk:true,outs:['Q','Q′'],extra:['D*'],
+  init:()=>({q:0,qn:1,key:null,src:[1],msg:'T = 1 toggles Q at every rising edge.'}),outv:outQ,
+  table:mkTable('T'),cap:'Row is chosen at the rising clock edge. D* = T ⊕ Q feeds the D flip-flop.',
+  step(st,[t],c,pc){
+    const q0=st.q;
+    if(c&&!pc){st.key=`${t}${q0}`;st.q=t?1-q0:q0;st.qn=1-st.q;st.msg=t?`T=1 → toggle, Q ${q0}→${st.q}`:'T=0 → hold'}
+    st.src=[t^st.q]}};
+DEVS.dff={id:'dff',label:'D flip-flop (rising edge)',inputs:['D'],def:[0],clk:true,outs:['Q','Q′','Qm'],
+  init:()=>({q:0,qn:1,qm:0,key:null,msg:'Master follows D while CLK = 0. Q updates at the rising edge.'}),
+  outv:st=>[st.q,st.qn,st.qm],
+  table:mkTable('D'),cap:'Row is chosen at the rising clock edge.',
+  step(st,[d],c,pc){
+    if(!c)st.qm=d;
+    if(c&&!pc){const q0=st.q;st.key=st.qm===d?`${d}${q0}`:null;st.q=st.qm;st.qn=1-st.q;st.msg=`Rising edge: slave copies master, Q = ${st.q}`}}};
+DEVS.compare={id:'compare',label:'Latch vs rising-edge FF vs falling-edge FF',inputs:['D'],def:[0],clk:true,outs:['Q latch','Q ↑edge','Q ↓edge'],
+  init:()=>({ql:0,qp:0,qf:0,key:null,msg:'Change D while CLK is high: only the latch follows.'}),
+  outv:st=>[st.ql,st.qp,st.qf],table:null,
+  step(st,[d],c,pc){
+    if(c)st.ql=d;
+    if(c&&!pc){st.qp=d;st.msg=`Rising edge: ↑FF samples D = ${d}`}
+    if(!c&&pc){st.qf=d;st.msg=`Falling edge: ↓FF samples D = ${d}`}}};
+DEVS.ripple={id:'ripple',label:'3-bit ripple counter (T flip-flops, T = 1)',inputs:[],def:[],clk:true,outs:['Q0','Q1','Q2'],
+  init:()=>({q:[0,0,0],key:'000',msg:'Count = 0'}),outv:st=>st.q.slice(),
+  table:{cols:['Q2','Q1','Q0','Count'],rows:[0,1,2,3,4,5,6,7].map(n=>[(n>>2)&1,(n>>1)&1,n&1,n]),keyLen:3},cap:'Counting sequence.',
+  step(st,_,c,pc){
+    if(c&&!pc){st.q[0]^=1;if(!st.q[0]){st.q[1]^=1;if(!st.q[1])st.q[2]^=1}}
+    st.key=''+st.q[2]+st.q[1]+st.q[0];st.msg=`Count = ${parseInt(st.key,2)} (binary ${st.key})`}};
+
+/* ---------- build circuits and static figures ---------- */
+latchCirc('c-nor','nor');latchCirc('c-nand','nand');gsrCirc('c-gsr');msCirc('c-ms');symEdge();
+dlCirc('c-dl');jklCirc('c-jkl');msGen('c-srff',['S','R']);msGen('c-dff',['D']);cmpCirc('c-cmp');ripCirc('c-rip');
+$('#c-jk').innerHTML=convInner({from:'D',to:'JK'});$('#c-t').innerHTML=convInner({from:'D',to:'T'});
+[['sym-sr',['S','R']],['sym-jk',['J','K']],['sym-t',['T']],['sym-d',['D']]].forEach(([id,ins])=>{const e=$('#'+id);if(e)e.innerHTML=symbol(id,ins,false)});
+$$('.kmap').forEach(e=>e.innerHTML=kmap(e.dataset.t));
+$$('.sdw').forEach(e=>e.innerHTML=stateDiag(SD[e.dataset.sd]));
+
+/* ---------- simulator ---------- */
+const N=64,sims=[];let sid=0,GP=false;
+const colVar={clk:'--clk',in:'--inp',ex:'--muted',o0:'--q',o1:'--qn',o2:'--amb'};
+$$('.sim').forEach(host=>{
+  const k=sid++;
+  const ids=host.dataset.devs==='CONV'?CONVIDS:host.dataset.devs.split(',');
+  const multi=ids.length>1;
+  host.innerHTML=`<div class="sim-head">${multi?`<label for="s${k}-sel">Device <select id="s${k}-sel"></select></label>`:`<strong class="dname"></strong>`}<div class="leds"></div></div>
+  <div class="ctl"><div class="ins"></div><div class="clkc"><button type="button" class="btn" id="s${k}-clk">CLK = 0</button><button type="button" class="btn" id="s${k}-auto" aria-pressed="false">▶ Auto clock</button><label for="s${k}-spd" class="cap" style="margin:0">Speed</label><select id="s${k}-spd"><option value="8">Slow</option><option value="5" selected>Normal</option><option value="3">Fast</option></select></div><div class="runc"><button type="button" class="btn" id="s${k}-ain" aria-pressed="true">■ Stop inputs</button><button type="button" class="btn" id="s${k}-pz" aria-pressed="false">■ Pause</button><button type="button" class="btn" id="s${k}-stp" disabled>Step</button><button type="button" class="btn" id="s${k}-rst">Reset</button></div></div>
+  <p class="note" aria-live="off"></p><canvas class="tim" role="img" aria-label="Timing diagram"></canvas><div class="tbl"></div>`;
+  const q=s=>$(s,host),cv=q('canvas'),circ=host.dataset.circ?document.getElementById(host.dataset.circ):null,panel=host.dataset.panel?document.getElementById(host.dataset.panel):null;
+  let dev,st,inp,clk=0,pc=0,auto=false,autoIn=false,inCombos=[],inIdx=0,inTick=0,cnt=0,half=5,vis=false,data={},rows=[],paused=false,edgeN=0;
+  const isPaused=()=>paused||GP;
+  const sel=q('select');
+  if(multi)ids.forEach(i=>sel.add(new Option(DEVS[i].label,i)));
+  else q('.dname').textContent=DEVS[ids[0]].label;
+
+  const rowKind=()=>rows.map(r=>{
+    if(r==='CLK')return 'clk';
+    if(dev.inputs.includes(r))return 'in';
+    if((dev.extra||[]).includes(r))return 'ex';
+    return 'o'+Math.min(dev.outs.indexOf(r),2)});
+  function values(){
+    const v={},o=dev.outv(st);
+    if(dev.clk)v.CLK=clk;
+    dev.inputs.forEach((n,i)=>v[n]=inp[i]);
+    (dev.extra||[]).forEach((n,i)=>v[n]=st.src?st.src[i]:0);
+    dev.outs.forEach((n,i)=>v[n]=o[i]);
+    return v}
+  function rec(fill){
+    const v=values();
+    rows.forEach(r=>{const a=data[r];if(fill){a.push(v[r])}else{a.push(v[r]);a.shift()}})}
+  function buildCombos(){
+    const m=dev.inputs.length;
+    if(!m)return [];
+    if(dev.table){
+      const seen=new Set(), list=[];
+      dev.table.rows.forEach(r=>{
+        const sub=r.slice(0,m), key=sub.join('');
+        if(!seen.has(key)){seen.add(key);list.push(sub)}
+      });
+      return list;
+    }
+    return Array.from({length:1<<m},(_,i)=>Array.from({length:m},(__,b)=>(i>>(m-1-b))&1));
+  }
+  function setDev(id){
+    dev=DEVS[id];st=dev.init();inp=dev.def.slice();clk=0;pc=0;cnt=0;edgeN=0;
+    auto=!!dev.clk;
+    autoIn=dev.inputs.length>0;
+    inCombos=buildCombos();inIdx=0;inTick=0;
+    if(autoIn&&inCombos.length)inp=inCombos[0].slice();
+    rows=[...(dev.clk?['CLK']:[]),...dev.inputs,...(dev.extra||[]),...dev.outs];
+    data={};rows.forEach(r=>data[r]=[]);for(let i=0;i<N;i++)rec(true);
+    // controls
+    q('.ins').innerHTML=dev.inputs.map((n,i)=>`<button type="button" class="tg" id="s${k}-in${i}" data-i="${i}" aria-pressed="false" aria-label="Input ${n}">${n} = 0</button>`).join('');
+    q('.clkc').hidden=!dev.clk;q('.ins').hidden=!dev.inputs.length;
+    // led strip
+    q('.leds').innerHTML=dev.outs.map((n,i)=>`<span class="led o${Math.min(i,2)}">${n} = 0</span>`).join('');
+    // table
+    const t=dev.table,w=q('.tbl');
+    w.innerHTML=t?`<div class="tw"><table class="tt"><thead><tr>${t.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr data-k="${r.slice(0,t.keyLen).join('')}"${dev.inputs.length?' style="cursor:pointer" title="Click row to apply inputs"':''}>${r.map(c=>`<td class="${c==='X'?'x':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="cap">${dev.cap||''}</p>`:'';
+    if(panel&&dev.conv)convPanel(panel,dev);
+    updateUI();draw();
+  }
+  function updateUI(){
+    $$('.tg',host).forEach(b=>{const i=+b.dataset.i;b.textContent=`${dev.inputs[i]} = ${inp[i]}`;b.setAttribute('aria-pressed',inp[i]?'true':'false')});
+    const cb=q('[id$="-clk"]');cb.textContent='CLK = '+clk;cb.setAttribute('aria-pressed',clk?'true':'false');cb.disabled=auto;
+    const ab=q('[id$="-auto"]');ab.textContent=auto?'■ Stop clock':'▶ Auto clock';ab.setAttribute('aria-pressed',auto?'true':'false');
+    const ain=q('[id$="-ain"]');ain.hidden=!dev.inputs.length;ain.textContent=autoIn?'■ Stop inputs':'▶ Auto inputs';ain.setAttribute('aria-pressed',autoIn?'true':'false');
+    const o=dev.outv(st);$$('.led',host).forEach((l,i)=>{l.textContent=`${dev.outs[i]} = ${o[i]}`;l.classList.toggle('on',!!o[i])});
+    q('.note').textContent=(st.msg||'')+(isPaused()?'   [paused: press Step to advance]':'');
+    const pz=q('[id$="-pz"]');pz.textContent=paused?'▶ Resume':'■ Pause';pz.setAttribute('aria-pressed',paused?'true':'false');
+    q('[id$="-stp"]').disabled=!isPaused();
+    $$('.tt tbody tr',host).forEach(r=>r.classList.toggle('cur',r.dataset.k===st.key));
+    if(circ){
+      const m={CLK:clk,EN:clk,CLKn:1-clk,Q:o[0],Qn:o[1],ONE:1,EDGE:edgeN>0?1:0};
+      dev.inputs.forEach((n,i)=>m[n.replace('′','p')]=inp[i]);
+      if(st.qm!==undefined){m.Qm=st.qm;m.Qmn=1-st.qm}
+      if(st.src)st.src.forEach((v,i)=>m['src'+i]=v);
+      if(dev.id==='msjk'){m.JQn=+(inp[0]&&!st.q);m.KQ=+(inp[1]&&st.q)}
+      if(dev.inputs[0]==='S'){m.SE=+(inp[0]&&clk);m.RE=+(inp[1]&&clk)}
+      if(dev.id==='dlatch'){m.Dn=1-inp[0];m.SE=+(inp[0]&&clk);m.RE=+(!inp[0]&&clk)}
+      if(dev.id==='jklevel'){m.S3=+(inp[0]&&!st.q&&clk);m.R3=+(inp[1]&&st.q&&clk)}
+      if(dev.id==='compare'){m.QL=o[0];m.QP=o[1];m.QF=o[2]}
+      if(dev.id==='ripple')st.q.forEach((v,i)=>{m['Q'+i]=v;m['Q'+i+'n']=1-v});
+      (circ.matches('svg')?[circ]:$$('svg',circ)).forEach(s=>{
+        if(s.dataset.dev)s.hidden=s.dataset.dev!==dev.id;
+        $$('[data-sig]',s).forEach(e=>e.classList.toggle('on',m[e.dataset.sig]===1));
+      });
+    }
+  }
+  function draw(){
+    const W=cv.clientWidth;if(!W)return;
+    const kinds=rowKind(),rh=30,top=6,lab=84,H=rows.length*rh+top*2,dpr=window.devicePixelRatio||1;
+    if(cv._w!==W||cv._h!==H){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';cv._w=W;cv._h=H}
+    const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+    const cs=getComputedStyle(cv),cc=n=>cs.getPropertyValue(n).trim();
+    const x0=lab,dx=(W-lab-8)/N;
+    // clock edges
+    if(dev.clk){const a=data.CLK;c.lineWidth=1;c.strokeStyle=cc('--clk');
+      for(let i=1;i<N;i++){if(a[i]!==a[i-1]){c.setLineDash(a[i]?[5,4]:[2,3]);c.globalAlpha=.55;c.beginPath();c.moveTo(x0+i*dx,top);c.lineTo(x0+i*dx,H-top);c.stroke()}}
+      c.setLineDash([]);c.globalAlpha=1}
+    rows.forEach((r,ri)=>{
+      const yh=top+ri*rh+6,yl=top+ri*rh+rh-6;
+      c.strokeStyle=cc('--line');c.lineWidth=1;c.beginPath();c.moveTo(0,top+ri*rh+rh);c.lineTo(W,top+ri*rh+rh);c.stroke();
+      c.fillStyle=cc('--fg');c.font='600 12px '+cc('--fm');c.textBaseline='middle';c.fillText(r,6,(yh+yl)/2);
+      const a=data[r];c.strokeStyle=cc(colVar[kinds[ri]]);c.lineWidth=2.2;c.lineJoin='round';c.beginPath();
+      a.forEach((v,i)=>{const x=x0+i*dx,y=v?yh:yl;if(i===0)c.moveTo(x,y);else{c.lineTo(x,a[i-1]?yh:yl);c.lineTo(x,y)}});
+      c.lineTo(x0+N*dx,a[N-1]?yh:yl);c.stroke();
+    });
+  }
+  function doTick(){
+    if(dev.clk&&auto){cnt++;if(cnt>=half){cnt=0;clk^=1}}
+    if(autoIn&&inCombos.length>1){
+      if(dev.clk&&auto){
+        if(!clk&&cnt===1){inIdx=(inIdx+1)%inCombos.length;inp=inCombos[inIdx].slice()}
+      }else{
+        inTick++;if(inTick>=half*3){inTick=0;inIdx=(inIdx+1)%inCombos.length;inp=inCombos[inIdx].slice()}
+      }
+    }
+    dev.step(st,inp,clk,pc);
+    if(clk&&!pc)edgeN=3;else if(edgeN>0)edgeN--;
+    pc=clk;
+    rec(false);updateUI();draw();
+  }
+  function tick(){if(vis&&!isPaused())doTick()}
+  host.addEventListener('click',e=>{
+    const row=e.target.closest('tbody tr[data-k]');
+    if(row&&dev.inputs.length){
+      autoIn=false;
+      for(let i=0;i<dev.inputs.length;i++)inp[i]=+row.dataset.k[i];
+      updateUI();return;
+    }
+    const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('tg')){const i=+b.dataset.i;autoIn=false;inp[i]^=1;updateUI()}
+    else if(b.id.endsWith('-clk')){if(!auto){clk^=1;updateUI()}}
+    else if(b.id.endsWith('-auto')){auto=!auto;cnt=0;updateUI()}
+    else if(b.id.endsWith('-ain')){autoIn=!autoIn;inTick=0;updateUI()}
+    else if(b.id.endsWith('-pz')){paused=!paused;updateUI()}
+    else if(b.id.endsWith('-stp')){if(isPaused())doTick()}
+    else if(b.id.endsWith('-rst')){setDev(dev.id)}
+  });
+  q('[id$="-spd"]').addEventListener('change',e=>{half=+e.target.value});
+  if(multi)sel.addEventListener('change',()=>setDev(sel.value));
+  new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{rootMargin:'120px'}).observe(host);
+  new ResizeObserver(()=>draw()).observe(cv);
+  setDev(ids[0]);
+  sims.push({tick,ui:updateUI});
+});
+setInterval(()=>sims.forEach(s=>s.tick()),90);
+$('#gp').addEventListener('click',()=>{
+  GP=!GP;const b=$('#gp');b.textContent=GP?'Resume all':'Pause all';b.setAttribute('aria-pressed',GP?'true':'false');
+  sims.forEach(s=>s.ui());
+});
+
+/* ---------- conversion panel ---------- */
+function convInner(dev){
+  const tn=SRC[dev.to],sn=SRC[dev.from];
+  return `${tn.map((n,i)=>`<path class="w" data-sig="${n}" d="M30,${60+i*30} H110"/>${T(4,64+i*30,n)}`).join('')}
+   ${sn.map((n,i)=>`<path class="w" data-sig="src${i}" d="M240,${60+i*30} H320"/>`).join('')}
+   <path class="w" data-sig="CLK" d="M375,175 V135"/>
+   <path class="w" data-sig="Q" d="M430,60 H520 M470,60 V165 H175 V135"/>
+   <path class="w" data-sig="Qn" d="M430,120 H520"/>
+   <rect class="bx" x="110" y="35" width="130" height="100" rx="6"/>${T(138,82,'Conversion')}${T(160,102,'logic')}
+   ${sn.map((n,i)=>T(292,54+i*30,n,'small')).join('')}
+   <rect class="bx" x="320" y="35" width="110" height="100" rx="6"/>${T(345,88,dev.from+' FF')}
+   <path class="ln" d="M363,135 L375,123 L387,135"/><circle class="ind" data-sig="EDGE" cx="375" cy="155" r="5"/>${T(352,188,'CLK')}
+   ${T(524,64,'Q')}${T(524,124,'Q′')}${D(470,60)}${T(260,160,'Q fed back','small')}`;
+}
+function convSVG(dev){
+  return `<svg viewBox="0 0 540 190" role="img" aria-label="${dev.to} flip-flop built from ${dev.from} flip-flop">${convInner(dev)}</svg>`;
+}
+function convPanel(p,dev){
+  p.innerHTML=`<div class="grid" style="margin:0"><div class="fig">${convSVG(dev)}</div><div><h3>${dev.to} from ${dev.from}</h3><p>Logic in front of the ${dev.from} flip-flop:</p>${dev.eqs.map(e=>`<div class="eq" style="display:block">${e}</div>`).join('')}</div></div>`;
+}
+$('#convall').innerHTML='<thead><tr><th>Target</th><th>Using</th><th>Logic</th></tr></thead><tbody>'+CV.map(([f,t,,e])=>`<tr><td>${t}</td><td>${f}</td><td class="mono">${e.join(', ')}</td></tr>`).join('')+'</tbody>';
+
+/* ---------- excitation table, finder, state diagrams ---------- */
+(function(){
+  const tr=[[0,0],[0,1],[1,0],[1,1]];
+  $('#exctable').innerHTML='<thead><tr><th>Q</th><th>Q⁺</th><th>S</th><th>R</th><th>J</th><th>K</th><th>D</th><th>T</th></tr></thead><tbody>'+
+   tr.map(([q,p])=>{const a=exc('SR',q,p),b=exc('JK',q,p),d=exc('D',q,p),t=exc('T',q,p);
+     return `<tr><td>${q}</td><td>${p}</td>${[...a,...b,...d,...t].map(v=>`<td class="${v==='X'?'x':''}">${v}</td>`).join('')}</tr>`}).join('')+'</tbody>';
+  let fq=0,fp=1;
+  const fr=()=>{
+    $('#fq').textContent=fq;$('#fq').setAttribute('aria-pressed',fq?'true':'false');
+    $('#fqp').textContent=fp;$('#fqp').setAttribute('aria-pressed',fp?'true':'false');
+    $('#finder').innerHTML=`<thead><tr><th>Flip-flop</th><th>Inputs needed for Q = ${fq} → Q⁺ = ${fp}</th></tr></thead><tbody>`+
+     ['SR','JK','D','T'].map(t=>`<tr><td>${t}</td><td>${exc(t,fq,fp).map((v,i)=>`${SRC[t][i]} = ${v}`).join(', ')}</td></tr>`).join('')+'</tbody>';
+  };
+  $('#fq').onclick=()=>{fq^=1;fr()};$('#fqp').onclick=()=>{fp^=1;fr()};fr();
+  $('#sdgrid').innerHTML=['SR','JK','D','T'].map(t=>`<div class="card sdw"><h3>${t} flip-flop</h3>${stateDiag(SD[t])}</div>`).join('');
+})();
+
+/* ---------- debounce figure ---------- */
+(function(){
+  const raw=[1,1,1,1,0,1,0,1,0,0,0,0,0,0,0,0],lat=[1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0];
+  const path=(a,y0)=>{const w=480/a.length;let d='';a.forEach((v,i)=>{const x=20+i*w,y=y0+(v?0:40);d+=(i?`L${x},${a[i-1]?y0:y0+40} L${x},${y} `:`M${x},${y} `)});return d+`L500,${y0+(a[a.length-1]?0:40)}`};
+  $('#deb').innerHTML=`<path fill="none" stroke="var(--inp)" stroke-width="2.4" d="${path(raw,20)}"/><path fill="none" stroke="var(--q)" stroke-width="2.4" d="${path(lat,115)}"/>
+   <text class="lb" x="20" y="14">Raw switch (R′ line)</text><text class="lb" x="20" y="109">SR latch output Q</text>`;
+})();
+})();
+</script>
+
+</body></html>

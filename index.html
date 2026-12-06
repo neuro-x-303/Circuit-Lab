@@ -1,0 +1,1633 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Circuit Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #040b18;
+      --bg-deep: #02060f;
+      --surface: rgba(10, 25, 52, 0.78);
+      --surface-solid: #0a1934;
+      --surface-hi: rgba(16, 40, 82, 0.9);
+      --border: rgba(56, 189, 248, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.52);
+      --text: #eaf4ff;
+      --muted: #93b4d8;
+      --blue-950: #030a17;
+      --blue-700: #1d4ed8;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-400: #60a5fa;
+      --cyan-400: #38bdf8;
+      --cyan-300: #7dd3fc;
+      --glow: 0 0 28px rgba(56, 189, 248, 0.28);
+      --nav-h: 64px;
+      --fd: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --fb: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+      --fm: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 var(--fb);
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 55% at 72% 12%, rgba(37, 99, 235, 0.26), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 15% 80%, rgba(14, 165, 233, 0.16), transparent 60%),
+        linear-gradient(180deg, #040b18 0%, #061227 55%, #030914 100%);
+      background-attachment: fixed;
+    }
+
+    /* Subtle blueprint / PCB grid overlay */
+    .pcb-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.34;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(37, 99, 235, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px, 28px 28px, 140px 140px, 140px 140px;
+      mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 92%);
+    }
+
+    /* Top persistent navigation bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 max(18px, 3vw);
+      background: rgba(4, 12, 28, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 8px 30px rgba(2, 6, 18, 0.55);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--fd);
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--blue-600), var(--cyan-400));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      border: 1px solid rgba(186, 230, 253, 0.5);
+    }
+
+    .brand-mark svg {
+      width: 20px;
+      height: 20px;
+      stroke: #fff;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .brand-sub {
+      font: 600 10px var(--fm);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan-300);
+      display: block;
+      line-height: 1.1;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-menu::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-item {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font: 500 13.5px var(--fb);
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .nav-item:hover {
+      color: var(--text);
+      background: rgba(37, 99, 235, 0.16);
+      border-color: var(--border);
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(14, 165, 233, 0.72));
+      border-color: rgba(125, 211, 252, 0.65);
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.45);
+    }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan-400);
+      box-shadow: 0 0 8px var(--cyan-400);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      font: 600 12.5px var(--fm);
+      color: var(--cyan-300);
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cyan-400);
+      background: rgba(14, 165, 233, 0.2);
+    }
+
+    .menu-toggle {
+      display: none;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 36, 74, 0.8);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font: 600 13px var(--fm);
+    }
+
+    /* Main Landing Page */
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 36px max(18px, 3vw) 72px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr);
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 52px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font: 600 12px var(--fm);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cyan-300);
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 16px;
+    }
+
+    .pulse-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+      animation: blink 1.8s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .hero h1 {
+      font-family: var(--fd);
+      font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(120deg, #93c5fd 0%, #38bdf8 48%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 1.04rem;
+      max-width: 54ch;
+      margin: 0 0 24px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 1px solid rgba(147, 197, 253, 0.6);
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      color: #fff;
+      font: 600 14.5px var(--fb);
+      padding: 12px 20px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.38);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(56, 189, 248, 0.42);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: rgba(11, 29, 64, 0.72);
+      color: var(--text);
+      font: 600 14.5px var(--fb);
+      padding: 12px 20px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan-300);
+      background: rgba(23, 56, 112, 0.85);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 520px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .stat strong {
+      display: block;
+      font: 700 1.25rem var(--fd);
+      color: var(--cyan-300);
+    }
+
+    .stat span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Interactive 3D Stage */
+    .stage-card {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid var(--border-strong);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(37, 99, 235, 0.25), rgba(4, 12, 28, 0.92) 72%);
+      box-shadow: 0 24px 60px rgba(2, 8, 22, 0.75), inset 0 1px 0 rgba(125, 211, 252, 0.22);
+      overflow: hidden;
+    }
+
+    .stage-hud-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 2;
+      font: 600 11.5px var(--fm);
+      color: var(--cyan-300);
+    }
+
+    .hud-badge {
+      background: rgba(4, 13, 30, 0.72);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 99px;
+      backdrop-filter: blur(6px);
+    }
+
+    #scene3d {
+      display: block;
+      width: 100%;
+      height: 430px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #scene3d:active {
+      cursor: grabbing;
+    }
+
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(5, 14, 32, 0.85);
+    }
+
+    .stage-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      font: 600 11.5px var(--fm);
+      color: var(--muted);
+      background: rgba(16, 38, 78, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip-btn:hover {
+      color: var(--text);
+      border-color: var(--cyan-400);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      color: #fff;
+      background: rgba(37, 99, 235, 0.55);
+      border-color: var(--cyan-300);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .stage-hint {
+      font: 500 11.5px var(--fm);
+      color: var(--muted);
+    }
+
+    /* Section titles */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .sec-head h2 {
+      font-family: var(--fd);
+      font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+      margin: 0 0 4px;
+    }
+
+    .sec-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* 3D Perspective Lab Cards */
+    .labs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 22px;
+      margin-bottom: 44px;
+      perspective: 1200px;
+    }
+
+    .lab-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 24px;
+      background: linear-gradient(160deg, rgba(13, 33, 70, 0.88), rgba(6, 17, 38, 0.94));
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 40px rgba(2, 8, 22, 0.55);
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .lab-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 18px;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 20%), rgba(56, 189, 248, 0.16), transparent 60%);
+      pointer-events: none;
+    }
+
+    .lab-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 22px 54px rgba(14, 165, 233, 0.18);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      transform: translateZ(18px);
+    }
+
+    .card-badge {
+      font: 600 11.5px var(--fm);
+      padding: 4px 10px;
+      border-radius: 99px;
+      color: var(--cyan-300);
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan-300);
+    }
+
+    .lab-card h3 {
+      font-family: var(--fd);
+      font-size: 1.45rem;
+      margin: 0 0 8px;
+      transform: translateZ(22px);
+    }
+
+    .lab-card p {
+      color: var(--muted);
+      margin: 0 0 16px;
+      font-size: 0.96rem;
+    }
+
+    .topic-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+
+    .pill {
+      font: 500 12px var(--fm);
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(7, 20, 44, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: #bfdbfe;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(56, 189, 248, 0.15);
+    }
+
+    .file-ref {
+      font: 500 11.5px var(--fm);
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Interactive 3D Gate Preview + Architecture Matrix */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .panel h3 {
+      font-family: var(--fd);
+      font-size: 1.15rem;
+      margin: 0 0 6px;
+    }
+
+    .panel p.sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 14px;
+    }
+
+    .gate-sim {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gate-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gate-board {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(4, 12, 28, 0.85);
+      border: 1px solid var(--border);
+    }
+
+    .bit-btn {
+      font: 700 13px var(--fm);
+      min-width: 68px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 34, 70, 0.8);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .bit-btn.on {
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      border-color: var(--cyan-300);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .out-lamp {
+      font: 700 13.5px var(--fm);
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(10, 22, 46, 0.9);
+      color: var(--muted);
+    }
+
+    .out-lamp.on {
+      color: #040b18;
+      background: #fb923c;
+      border-color: #fdba74;
+      box-shadow: 0 0 20px rgba(251, 146, 60, 0.55);
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .matrix-table th, .matrix-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+      text-align: left;
+    }
+
+    .matrix-table th {
+      font: 600 12px var(--fm);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan-300);
+    }
+
+    .matrix-table td:first-child {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Embedded Lab Viewer */
+    .lab-viewer {
+      display: none;
+      position: relative;
+      height: calc(100vh - var(--nav-h));
+      height: calc(100dvh - var(--nav-h));
+      background: #081529;
+    }
+
+    .lab-viewer.active {
+      display: block;
+    }
+
+    .landing-view.hidden {
+      display: none;
+    }
+
+    .lab-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #040b18;
+    }
+
+    .frame-loader {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(4, 11, 24, 0.85);
+      color: var(--cyan-300);
+      font: 600 13px var(--fm);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .frame-loader.show {
+      opacity: 1;
+    }
+
+    footer {
+      margin-top: 46px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .labs-grid, .lower-grid {
+        grid-template-columns: 1fr;
+      }
+      #scene3d {
+        height: 360px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: var(--nav-h);
+        padding-block: 10px;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .nav-menu {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      .nav-menu.open {
+        display: flex;
+      }
+      .lab-viewer {
+        height: calc(100dvh - 64px);
+      }
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-led { animation: none; }
+      .lab-card, .btn-primary, .btn-secondary { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pcb-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a href="#home" class="brand" data-route="home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="7" y="7" width="10" height="10" rx="2"/>
+          <path d="M9 2v5M15 2v5M9 17v5M15 17v5M2 9h5M2 15h5M17 9h5M17 15h5"/>
+        </svg>
+      </span>
+      <span>
+        Circuit Lab
+        <span class="brand-sub">Digital Logic Workspace</span>
+      </span>
+    </a>
+
+    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu">Menu ▾</button>
+
+    <nav class="nav-menu" id="navMenu" aria-label="Circuit Lab Pages">
+      <button type="button" class="nav-item active" data-route="home">
+        <span class="nav-dot" aria-hidden="true"></span>Home
+      </button>
+      <button type="button" class="nav-item" data-route="combinational">
+        Combinational Circuits Lab
+      </button>
+      <button type="button" class="nav-item" data-route="sequential">
+        Sequential Circuits Lab
+      </button>
+      <button type="button" class="nav-item" data-route="counter">
+        Counter and Memory Lab
+      </button>
+    </nav>
+
+    <div class="nav-actions">
+      <a id="standaloneLink" class="btn-ghost" href="Pages/Combinational%20Circuits%20Lab.html" target="_blank" rel="noopener" hidden>
+        Open Standalone ↗
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- LANDING PAGE -->
+    <section class="landing-view container" id="landingView">
+      <div class="hero">
+        <div>
+          <div class="eyebrow"><span class="pulse-led"></span>Interactive Digital Electronics Lab</div>
+          <h1>Explore <span class="accent">Digital Logic</span> in Real-Time 3D</h1>
+          <p class="hero-desc">
+            Welcome to <strong>Circuit Lab</strong> — an interactive workspace uniting combinational logic gates, adders, multiplexers, latches, flip-flops, and live timing simulators under one unified blue lab bench.
+          </p>
+          <div class="hero-cta">
+            <button type="button" class="btn-primary" data-route="combinational">
+              Combinational Lab →
+            </button>
+            <button type="button" class="btn-secondary" data-route="sequential">
+              Sequential Lab →
+            </button>
+            <button type="button" class="btn-secondary" data-route="counter">
+              Counter &amp; Memory →
+            </button>
+          </div>
+          <div class="stats-row">
+            <div class="stat">
+              <strong>3 Labs</strong>
+              <span>Combinational, Sequential &amp; Memory</span>
+            </div>
+            <div class="stat">
+              <strong>30+ Circuits</strong>
+              <span>Live schematics, K-maps &amp; RAM/ROM</span>
+            </div>
+            <div class="stat">
+              <strong>60 FPS 3D</strong>
+              <span>Interactive IC &amp; bus stage</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-card" aria-label="Interactive 3D Circuit Board Visualization">
+          <div class="stage-hud-top">
+            <span class="hud-badge">IC CORE // 74CL-3D</span>
+            <span class="hud-badge" id="clockStatus">CLK: 1.0 Hz · ACTIVE</span>
+          </div>
+          <canvas id="scene3d"></canvas>
+          <div class="stage-controls">
+            <div class="stage-btns">
+              <button type="button" class="chip-btn" id="btnOrbit" aria-pressed="true">Auto-Orbit</button>
+              <button type="button" class="chip-btn" id="btnExplode" aria-pressed="false">Explode Layers</button>
+              <button type="button" class="chip-btn" id="btnPulse">Clock Pulse ⚡</button>
+              <button type="button" class="chip-btn" id="btnReset">Reset View</button>
+            </div>
+            <span class="stage-hint">Drag to rotate · Scroll/hover to inspect</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <div>
+          <h2>Lab Modules</h2>
+          <p>Select any page from the menu above or launch directly below inside Circuit Lab.</p>
+        </div>
+      </div>
+
+      <div class="labs-grid">
+        <article class="lab-card" data-tilt>
+          <div>
+            <div class="card-top">
+              <span class="card-badge">10 Circuits · Live K-Maps</span>
+              <span class="card-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 7h5M3 17h5M16 12h5"/>
+                  <path d="M8 4h4a8 8 0 0 1 0 16H8V4z"/>
+                </svg>
+              </span>
+            </div>
+            <h3>Combinational Circuits Lab</h3>
+            <p>
+              Circuits whose output depends purely on present inputs. Toggle live input bits, trace orange logic-1 wires, click truth-table rows, inspect colored K-map groups, and step through timing waveforms.
+            </p>
+            <div class="topic-pills">
+              <span class="pill">Half &amp; Full Adder</span>
+              <span class="pill">Half &amp; Full Subtractor</span>
+              <span class="pill">4-Bit Ripple Carry</span>
+              <span class="pill">2:4 Decoder</span>
+              <span class="pill">Priority Encoder</span>
+              <span class="pill">4:1 MUX / 1:4 DEMUX</span>
+              <span class="pill">Magnitude Comparator</span>
+            </div>
+          </div>
+          <div class="card-foot">
+            <span class="file-ref">Pages/Combinational Circuits Lab.html</span>
+            <button type="button" class="btn-primary" data-route="combinational">Launch Lab →</button>
+          </div>
+        </article>
+
+        <article class="lab-card" data-tilt>
+          <div>
+            <div class="card-top">
+              <span class="card-badge">SLC Unit · 13 Topics + Hinglish</span>
+              <span class="card-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="5" y="4" width="14" height="16" rx="2"/>
+                  <path d="M2 8h3M2 16h3M19 8h3M19 16h3M5 12l3-2v4l-3-2z"/>
+                </svg>
+              </span>
+            </div>
+            <h3>Sequential Circuits Lab</h3>
+            <p>
+              Memory-based digital logic with feedback and clock control. Includes English definitions, Hinglish explanations, interactive latch/flip-flop simulators, live timing canvases, excitation tables, and conversions.
+            </p>
+            <div class="topic-pills">
+              <span class="pill">Latch vs Flip-Flop</span>
+              <span class="pill">Basic &amp; Clocked SR</span>
+              <span class="pill">JK &amp; Master-Slave JK</span>
+              <span class="pill">T &amp; D Flip-Flop</span>
+              <span class="pill">Excitation Tables</span>
+              <span class="pill">FF Conversion</span>
+              <span class="pill">Registers &amp; Counters</span>
+            </div>
+          </div>
+          <div class="card-foot">
+            <span class="file-ref">Pages/Sequential Circuits Lab.html</span>
+            <button type="button" class="btn-primary" data-route="sequential">Launch Lab →</button>
+          </div>
+        </article>
+
+        <article class="lab-card" data-tilt>
+          <div>
+            <div class="card-top">
+              <span class="card-badge">4+1 Hours · 13 Topics + Hinglish</span>
+              <span class="card-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="4" y="4" width="16" height="16" rx="2"/>
+                  <path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
+                </svg>
+              </span>
+            </div>
+            <h3>Counter and Memory Lab</h3>
+            <p>
+              Master binary counters, shift registers, and semiconductor memory with English definitions, Hinglish notes, live timing waveforms, interactive RAM Read/Write cells, and a ROM lookup matrix.
+            </p>
+            <div class="topic-pills">
+              <span class="pill">Ripple &amp; Sync Counters</span>
+              <span class="pill">Ring &amp; Johnson</span>
+              <span class="pill">SISO · SIPO</span>
+              <span class="pill">PISO · PIPO</span>
+              <span class="pill">SRAM vs DRAM</span>
+              <span class="pill">ROM · PROM · EPROM</span>
+              <span class="pill">EEPROM · Flash</span>
+            </div>
+          </div>
+          <div class="card-foot">
+            <span class="file-ref">Pages/Counter and Memory Lab.html</span>
+            <button type="button" class="btn-primary" data-route="counter">Launch Lab →</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="lower-grid">
+        <section class="panel">
+          <h3>Quick Logic Gate Sandbox</h3>
+          <p class="sub">Test a gate right here before jumping into the full multi-stage labs.</p>
+          <div class="gate-sim">
+            <div class="gate-tabs" id="gateTabs">
+              <button type="button" class="chip-btn" data-gate="AND" aria-pressed="true">AND</button>
+              <button type="button" class="chip-btn" data-gate="OR" aria-pressed="false">OR</button>
+              <button type="button" class="chip-btn" data-gate="XOR" aria-pressed="false">XOR</button>
+              <button type="button" class="chip-btn" data-gate="NAND" aria-pressed="false">NAND</button>
+              <button type="button" class="chip-btn" data-gate="XNOR" aria-pressed="false">XNOR</button>
+            </div>
+            <div class="gate-board">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="bit-btn on" id="inA">A = 1</button>
+                <button type="button" class="bit-btn" id="inB">B = 0</button>
+              </div>
+              <svg id="miniGateSvg" width="126" height="64" viewBox="0 0 126 64" aria-label="Live mini logic gate"></svg>
+              <div class="out-lamp" id="outY">Y = 0</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>Combinational vs Sequential Overview</h3>
+          <p class="sub">Core architectural difference between the two lab modules.</p>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Combinational Lab</th>
+                <th>Sequential Lab</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Output depends on</td>
+                <td>Present inputs only</td>
+                <td>Present inputs + past state</td>
+              </tr>
+              <tr>
+                <td>Memory &amp; Feedback</td>
+                <td>None</td>
+                <td>Latches / Flip-flops + loop</td>
+              </tr>
+              <tr>
+                <td>Clock Signal</td>
+                <td>Not required</td>
+                <td>Edge / level triggered</td>
+              </tr>
+              <tr>
+                <td>Building Blocks</td>
+                <td>Adders, MUX, Decoders</td>
+                <td>SR, JK, D, T, Counters</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <footer>
+        <span><strong>Circuit Lab</strong> · Blue Theme Digital Logic Portal</span>
+        <span>Menu Pages: Combinational Circuits Lab · Sequential Circuits Lab · Counter and Memory Lab</span>
+      </footer>
+    </section>
+
+    <!-- EMBEDDED LAB VIEWER -->
+    <section class="lab-viewer" id="labViewer" aria-label="Active Circuit Lab Page">
+      <div class="frame-loader" id="frameLoader">Loading lab module…</div>
+      <iframe class="lab-frame" id="labFrame" title="Circuit Lab Module"></iframe>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const PAGES = {
+        combinational: {
+          title: "Combinational Circuits Lab — Circuit Lab",
+          src: "Pages/Combinational%20Circuits%20Lab.html"
+        },
+        sequential: {
+          title: "Sequential Circuits Lab — Circuit Lab",
+          src: "Pages/Sequential%20Circuits%20Lab.html"
+        },
+        counter: {
+          title: "Counter and Memory Lab — Circuit Lab",
+          src: "Pages/Counter%20and%20Memory%20Lab.html"
+        }
+      };
+
+      const landingView = document.getElementById("landingView");
+      const labViewer = document.getElementById("labViewer");
+      const labFrame = document.getElementById("labFrame");
+      const frameLoader = document.getElementById("frameLoader");
+      const standaloneLink = document.getElementById("standaloneLink");
+      const navMenu = document.getElementById("navMenu");
+      const menuToggle = document.getElementById("menuToggle");
+
+      let currentRoute = "home";
+
+      function setRoute(route, pushHash = true) {
+        if (route !== "home" && !PAGES[route]) route = "home";
+        currentRoute = route;
+
+        document.querySelectorAll(".nav-item[data-route]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.route === route);
+        });
+
+        if (route === "home") {
+          document.title = "Circuit Lab";
+          landingView.classList.remove("hidden");
+          labViewer.classList.remove("active");
+          standaloneLink.hidden = true;
+        } else {
+          const page = PAGES[route];
+          document.title = page.title;
+          landingView.classList.add("hidden");
+          labViewer.classList.add("active");
+          standaloneLink.hidden = false;
+          standaloneLink.href = page.src;
+
+          if (labFrame.dataset.loadedRoute !== route) {
+            frameLoader.classList.add("show");
+            labFrame.dataset.loadedRoute = route;
+            labFrame.src = page.src;
+          }
+        }
+
+        navMenu.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+
+        if (pushHash) {
+          const targetHash = "#" + route;
+          if (location.hash !== targetHash) {
+            history.pushState({ route }, "", targetHash);
+          }
+        }
+      }
+
+      labFrame.addEventListener("load", () => {
+        frameLoader.classList.remove("show");
+      });
+
+      document.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-route]");
+        if (!trigger) return;
+        e.preventDefault();
+        setRoute(trigger.dataset.route, true);
+        if (trigger.dataset.route === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      menuToggle.addEventListener("click", () => {
+        const open = navMenu.classList.toggle("open");
+        menuToggle.setAttribute("aria-expanded", String(open));
+      });
+
+      window.addEventListener("hashchange", () => {
+        const h = location.hash.replace("#", "").toLowerCase();
+        setRoute(PAGES[h] ? h : "home", false);
+      });
+
+      // Initialize route from hash
+      const initialHash = location.hash.replace("#", "").toLowerCase();
+      if (PAGES[initialHash]) setRoute(initialHash, false);
+
+      // =========================================================
+      // 3D Tilt on Lab Cards
+      // =========================================================
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reducedMotion) {
+        document.querySelectorAll("[data-tilt]").forEach(card => {
+          card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width;
+            const y = (e.clientY - r.top) / r.height;
+            card.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+            card.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+            const rx = (0.5 - y) * 7;
+            const ry = (x - 0.5) * 9;
+            card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+          });
+          card.addEventListener("pointerleave", () => {
+            card.style.transform = "";
+          });
+        });
+      }
+
+      // =========================================================
+      // Mini Logic Gate Sandbox
+      // =========================================================
+      let gateType = "AND", bitA = 1, bitB = 0;
+      const evalGate = (t, a, b) => {
+        if (t === "AND") return a & b;
+        if (t === "OR") return a | b;
+        if (t === "XOR") return a ^ b;
+        if (t === "NAND") return 1 - (a & b);
+        return 1 - (a ^ b);
+      };
+
+      function renderMiniGate() {
+        const y = evalGate(gateType, bitA, bitB);
+        const btnA = document.getElementById("inA");
+        const btnB = document.getElementById("inB");
+        const lamp = document.getElementById("outY");
+        btnA.textContent = "A = " + bitA;
+        btnB.textContent = "B = " + bitB;
+        btnA.classList.toggle("on", !!bitA);
+        btnB.classList.toggle("on", !!bitB);
+        lamp.textContent = "Y = " + y;
+        lamp.classList.toggle("on", !!y);
+
+        const cA = bitA ? "#38bdf8" : "#334155";
+        const cB = bitB ? "#38bdf8" : "#334155";
+        const cY = y ? "#fb923c" : "#334155";
+        const fill = y ? "rgba(251,146,60,0.22)" : "rgba(15,34,70,0.85)";
+
+        let body = "";
+        if (gateType === "AND" || gateType === "NAND") {
+          body = `<path d="M36 12 H62 A20 20 0 0 1 62 52 H36 Z" fill="${fill}" stroke="#7dd3fc" stroke-width="2"/>`;
+        } else {
+          body = `<path d="M38 12 Q64 12 84 32 Q64 52 38 52 Q50 32 38 12 Z" fill="${fill}" stroke="#7dd3fc" stroke-width="2"/>`;
+        }
+        const xorArc = (gateType === "XOR" || gateType === "XNOR")
+          ? `<path d="M32 12 Q44 32 32 52" fill="none" stroke="#7dd3fc" stroke-width="2"/>` : "";
+        const inv = (gateType === "NAND" || gateType === "XNOR")
+          ? `<circle cx="88" cy="32" r="4" fill="#081529" stroke="#7dd3fc" stroke-width="2"/>` : "";
+        const outStart = inv ? 92 : (gateType === "AND" ? 82 : 84);
+
+        document.getElementById("miniGateSvg").innerHTML = `
+          <path d="M6 22 H39" stroke="${cA}" stroke-width="3" fill="none"/>
+          <path d="M6 42 H39" stroke="${cB}" stroke-width="3" fill="none"/>
+          <path d="M${outStart} 32 H120" stroke="${cY}" stroke-width="3" fill="none"/>
+          ${xorArc}${body}${inv}
+          <text x="59" y="36" text-anchor="middle" fill="#eaf4ff" style="font:700 11px JetBrains Mono,monospace">${gateType}</text>
+        `;
+      }
+
+      document.getElementById("gateTabs").addEventListener("click", e => {
+        const b = e.target.closest("[data-gate]");
+        if (!b) return;
+        gateType = b.dataset.gate;
+        document.querySelectorAll("#gateTabs .chip-btn").forEach(x => {
+          x.setAttribute("aria-pressed", String(x === b));
+        });
+        renderMiniGate();
+      });
+      document.getElementById("inA").addEventListener("click", () => { bitA ^= 1; renderMiniGate(); });
+      document.getElementById("inB").addEventListener("click", () => { bitB ^= 1; renderMiniGate(); });
+      renderMiniGate();
+
+      // =========================================================
+      // Self-Contained 3D Circuit Board & IC Renderer (Canvas)
+      // =========================================================
+      const canvas = document.getElementById("scene3d");
+      const ctx = canvas.getContext("2d");
+      const btnOrbit = document.getElementById("btnOrbit");
+      const btnExplode = document.getElementById("btnExplode");
+      const btnPulse = document.getElementById("btnPulse");
+      const btnReset = document.getElementById("btnReset");
+      const clockStatus = document.getElementById("clockStatus");
+
+      let W = 600, H = 430, dpr = 1;
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      new ResizeObserver(resizeCanvas).observe(canvas);
+      resizeCanvas();
+
+      // Camera & interaction state
+      const DEFAULT_RX = 0.56;
+      const DEFAULT_RY = -0.62;
+      let camRX = DEFAULT_RX, camRY = DEFAULT_RY;
+      let targetRX = DEFAULT_RX, targetRY = DEFAULT_RY;
+      let autoOrbit = !reducedMotion;
+      let exploded = false;
+      let explodeAmt = 0;
+      let dragging = false, lastX = 0, lastY = 0;
+      let pulseWave = 0; // 0..1 expanding clock wave
+      let pulseCount = 0;
+
+      btnOrbit.setAttribute("aria-pressed", String(autoOrbit));
+      btnOrbit.addEventListener("click", () => {
+        autoOrbit = !autoOrbit;
+        btnOrbit.setAttribute("aria-pressed", String(autoOrbit));
+      });
+      btnExplode.addEventListener("click", () => {
+        exploded = !exploded;
+        btnExplode.setAttribute("aria-pressed", String(exploded));
+      });
+      btnPulse.addEventListener("click", triggerClockPulse);
+      btnReset.addEventListener("click", () => {
+        targetRX = DEFAULT_RX;
+        targetRY = DEFAULT_RY;
+        exploded = false;
+        btnExplode.setAttribute("aria-pressed", "false");
+      });
+
+      function triggerClockPulse() {
+        pulseWave = 0.01;
+        pulseCount++;
+        clockStatus.textContent = `CLK: PULSE #${pulseCount} · SYNC`;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (dragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          targetRY += dx * 0.008;
+          targetRX = Math.max(0.18, Math.min(1.25, targetRX + dy * 0.007));
+        }
+      });
+      canvas.addEventListener("pointerup", () => { dragging = false; });
+      canvas.addEventListener("pointercancel", () => { dragging = false; });
+
+      // 3D projection helpers
+      function project(x, y, z, rx, ry) {
+        // Rotate Y
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        // Rotate X
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+
+        const fov = 720;
+        const dist = 560;
+        const scale = fov / (dist + z2);
+        return {
+          x: W * 0.5 + x1 * scale,
+          y: H * 0.52 + y2 * scale,
+          z: z2,
+          scale
+        };
+      }
+
+      const BOX_FACES = [
+        [0, 1, 2, 3, 0, 0, -1], // front
+        [5, 4, 7, 6, 0, 0, 1],  // back
+        [4, 0, 3, 7, -1, 0, 0], // left
+        [1, 5, 6, 2, 1, 0, 0],  // right
+        [3, 2, 6, 7, 0, -1, 0], // top (y is down in screen, up is -y)
+        [4, 5, 1, 0, 0, 1, 0]   // bottom
+      ];
+
+      function pushBox(polys, cx, cy, cz, sx, sy, sz, palette, rx, ry, label) {
+        const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+        const verts = [
+          [cx - hx, cy + hy, cz - hz],
+          [cx + hx, cy + hy, cz - hz],
+          [cx + hx, cy - hy, cz - hz],
+          [cx - hx, cy - hy, cz - hz],
+          [cx - hx, cy + hy, cz + hz],
+          [cx + hx, cy + hy, cz + hz],
+          [cx + hx, cy - hy, cz + hz],
+          [cx - hx, cy - hy, cz + hz]
+        ].map(v => project(v[0], v[1], v[2], rx, ry));
+
+        const light = [-0.45, -0.78, -0.43]; // upper-left-front light
+        BOX_FACES.forEach((f, idx) => {
+          const p0 = verts[f[0]], p1 = verts[f[1]], p2 = verts[f[2]], p3 = verts[f[3]];
+          // Backface cull in 2D screen space
+          const cross = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
+          if (cross >= 0) return;
+
+          // Transform normal roughly for shading
+          const cyr = Math.cos(ry), syr = Math.sin(ry);
+          const cxr = Math.cos(rx), sxr = Math.sin(rx);
+          const nx1 = f[4] * cyr - f[6] * syr;
+          const nz1 = f[4] * syr + f[6] * cyr;
+          const ny2 = f[5] * cxr - nz1 * sxr;
+          const nz2 = f[5] * sxr + nz1 * cxr;
+          const dot = Math.max(0, -(nx1 * light[0] + ny2 * light[1] + nz2 * light[2]));
+          const zAvg = (p0.z + p1.z + p2.z + p3.z) * 0.25;
+
+          polys.push({
+            pts: [p0, p1, p2, p3],
+            z: zAvg,
+            fill: palette(idx, dot),
+            stroke: palette.stroke || "rgba(56, 189, 248, 0.36)",
+            label: idx === 4 ? label : null
+          });
+        });
+      }
+
+      // Trace routes on the PCB surface (in x,z plane)
+      const TRACES = [
+        [[-150, -90], [-105, -90], [-105, -36], [-62, -36]],
+        [[-150, -45], [-115, -45], [-115, -12], [-62, -12]],
+        [[-150, 12], [-95, 12], [-62, 12]],
+        [[-150, 58], [-110, 58], [-110, 36], [-62, 36]],
+        [[62, -36], [108, -36], [108, -82], [150, -82]],
+        [[62, -12], [118, -12], [118, -32], [150, -32]],
+        [[62, 12], [102, 12], [102, 34], [150, 34]],
+        [[62, 36], [115, 36], [115, 86], [150, 86]],
+        [[-36, -62], [-36, -104], [-96, -104]],
+        [[36, -62], [36, -104], [96, -104]],
+        [[-36, 62], [-36, 102], [-96, 102]],
+        [[36, 62], [36, 102], [96, 102]]
+      ];
+
+      const MONOLITHS = [
+        { x: -112, z: -88, label: "ADD" },
+        { x: 112, z: -88, label: "MUX" },
+        { x: -112, z: 88, label: "JK-FF" },
+        { x: 112, z: 88, label: "CLK" }
+      ];
+
+      const pcbColor = (idx, d) => {
+        const b = Math.round(18 + d * 24);
+        return `rgb(${Math.round(8 + d * 14)}, ${b + 10}, ${b + 48})`;
+      };
+      pcbColor.stroke = "rgba(56, 189, 248, 0.45)";
+
+      const chipColor = (idx, d) => {
+        if (idx === 4) return `rgba(18, 48, 98, 0.96)`;
+        return `rgb(${Math.round(10 + d * 20)}, ${Math.round(28 + d * 36)}, ${Math.round(68 + d * 75)})`;
+      };
+      chipColor.stroke = "rgba(125, 211, 252, 0.72)";
+
+      const pinColor = (idx, d) => `rgb(${Math.round(56 + d * 80)}, ${Math.round(150 + d * 70)}, 252)`;
+      pinColor.stroke = "rgba(186, 230, 253, 0.65)";
+
+      const monoColor = (idx, d) => {
+        if (idx === 4) return "rgba(37, 99, 235, 0.88)";
+        return `rgba(${Math.round(14 + d * 28)}, ${Math.round(74 + d * 68)}, ${Math.round(180 + d * 65)}, 0.82)`;
+      };
+      monoColor.stroke = "rgba(125, 211, 252, 0.85)";
+
+      let lastTime = performance.now();
+      let autoPulseTimer = 0;
+
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (autoOrbit && !dragging) {
+          targetRY += dt * 0.28;
+        }
+        camRX += (targetRX - camRX) * 0.1;
+        camRY += (targetRY - camRY) * 0.1;
+
+        const targetExplode = exploded ? 1 : 0;
+        explodeAmt += (targetExplode - explodeAmt) * 0.08;
+
+        if (!reducedMotion) {
+          autoPulseTimer += dt;
+          if (autoPulseTimer > 2.8) {
+            autoPulseTimer = 0;
+            if (pulseWave === 0) triggerClockPulse();
+          }
+        }
+        if (pulseWave > 0) {
+          pulseWave += dt * 0.85;
+          if (pulseWave >= 1) pulseWave = 0;
+        }
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Background radial aura behind IC
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.52, 10, W * 0.5, H * 0.52, Math.min(W, H) * 0.55);
+        g.addColorStop(0, "rgba(37, 99, 235, 0.34)");
+        g.addColorStop(0.5, "rgba(14, 165, 233, 0.10)");
+        g.addColorStop(1, "rgba(4, 11, 24, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        const yPCB = 38 + explodeAmt * 32;
+        const yTraces = 24 - explodeAmt * 4;
+        const yChip = 10 - explodeAmt * 28;
+        const yMono = -46 - explodeAmt * 44;
+
+        const polys = [];
+
+        // 1. Base PCB Board
+        pushBox(polys, 0, yPCB, 0, 340, 14, 240, pcbColor, camRX, camRY);
+
+        // 2. Corner standoffs
+        [[-150, -100], [150, -100], [-150, 100], [150, 100]].forEach(([sx, sz]) => {
+          pushBox(polys, sx, yPCB + 12, sz, 14, 10, 14, pinColor, camRX, camRY);
+        });
+
+        // 3. IC Pins (6 per side)
+        for (let i = -2.5; i <= 2.5; i += 1) {
+          const off = i * 19;
+          pushBox(polys, -66, yChip + 10, off, 16, 6, 7, pinColor, camRX, camRY);
+          pushBox(polys, 66, yChip + 10, off, 16, 6, 7, pinColor, camRX, camRY);
+          pushBox(polys, off, yChip + 10, -66, 7, 6, 16, pinColor, camRX, camRY);
+          pushBox(polys, off, yChip + 10, 66, 7, 6, 16, pinColor, camRX, camRY);
+        }
+
+        // 4. Central IC Package + Top Silicon Die Cap
+        pushBox(polys, 0, yChip, 0, 118, 22, 118, chipColor, camRX, camRY);
+        pushBox(polys, 0, yChip - 13, 0, 74, 5, 74, monoColor, camRX, camRY, "74CL-CORE");
+
+        // 5. Floating Logic Gate Monoliths
+        MONOLITHS.forEach((m, idx) => {
+          const bob = reducedMotion ? 0 : Math.sin(now * 0.0022 + idx * 1.4) * 5;
+          pushBox(polys, m.x, yMono + bob, m.z, 46, 18, 46, monoColor, camRX, camRY, m.label);
+        });
+
+        // Sort back-to-front
+        polys.sort((a, b) => b.z - a.z);
+
+        // Draw PCB Traces (underneath floating monoliths, above PCB)
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const tSec = now * 0.001;
+
+        TRACES.forEach((pts, ti) => {
+          const projPts = pts.map(([px, pz]) => project(px, yTraces, pz, camRX, camRY));
+          ctx.beginPath();
+          projPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.strokeStyle = "rgba(37, 99, 235, 0.55)";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // Glowing signal pulse traveling along trace
+          if (!reducedMotion) {
+            const prog = (tSec * 0.55 + ti * 0.19) % 1;
+            const segCount = projPts.length - 1;
+            const segF = prog * segCount;
+            const si = Math.floor(segF);
+            const st = segF - si;
+            const a = projPts[si], b = projPts[si + 1];
+            const px = a.x + (b.x - a.x) * st;
+            const py = a.y + (b.y - a.y) * st;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = "#7dd3fc";
+            ctx.shadowColor = "#38bdf8";
+            ctx.shadowBlur = 10;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        });
+
+        // Draw vertical via beams to monoliths
+        MONOLITHS.forEach((m, idx) => {
+          const bob = reducedMotion ? 0 : Math.sin(now * 0.0022 + idx * 1.4) * 5;
+          const pBot = project(m.x, yTraces, m.z, camRX, camRY);
+          const pTop = project(m.x, yMono + bob + 9, m.z, camRX, camRY);
+          ctx.beginPath();
+          ctx.moveTo(pBot.x, pBot.y);
+          ctx.lineTo(pTop.x, pTop.y);
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        // Expanding radial clock pulse ring
+        if (pulseWave > 0) {
+          const rad = 35 + pulseWave * 165;
+          const alpha = (1 - pulseWave) * 0.85;
+          ctx.beginPath();
+          for (let a = 0; a <= 36; a++) {
+            const ang = (a / 36) * Math.PI * 2;
+            const pt = project(Math.cos(ang) * rad, yTraces - 2, Math.sin(ang) * rad * 0.78, camRX, camRY);
+            if (a === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.strokeStyle = `rgba(125, 211, 252, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Draw 3D sorted polygons
+        for (const p of polys) {
+          ctx.beginPath();
+          ctx.moveTo(p.pts[0].x, p.pts[0].y);
+          for (let i = 1; i < p.pts.length; i++) ctx.lineTo(p.pts[i].x, p.pts[i].y);
+          ctx.closePath();
+          ctx.fillStyle = p.fill;
+          ctx.fill();
+          ctx.strokeStyle = p.stroke;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          if (p.label) {
+            const cx = (p.pts[0].x + p.pts[2].x) * 0.5;
+            const cy = (p.pts[0].y + p.pts[2].y) * 0.5;
+            ctx.fillStyle = "#eaf4ff";
+            ctx.font = `700 ${p.label.length > 5 ? 10 : 11}px "JetBrains Mono", monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(p.label, cx, cy);
+          }
+        }
+
+        // Orbiting 3D Holographic Ring around IC
+        ctx.beginPath();
+        const ringSegs = 48;
+        const ringSpin = reducedMotion ? 0 : tSec * 0.7;
+        for (let i = 0; i <= ringSegs; i++) {
+          const ang = (i / ringSegs) * Math.PI * 2 + ringSpin;
+          const rx3 = Math.cos(ang) * 142;
+          const rz3 = Math.sin(ang) * 142;
+          const ry3 = yChip - 22 + Math.sin(ang * 2) * 8;
+          const pt = project(rx3, ry3, rz3, camRX, camRY);
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.38)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

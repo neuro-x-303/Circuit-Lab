@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Counter and Memory Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#040b18;--surface:#0a1934;--fg:#eaf4ff;--muted:#93b4d8;--line:rgba(56,189,248,0.22);--soft:#0f244a;
+  --accent:#38bdf8;--on:#fb923c;--q:#fb923c;--qn:#ea580c;--amb:#f97316;--clk:#60a5fa;--inp:#1d4ed8;
+  --wire:#34517a;--hl:rgba(37,99,235,0.28);--warn:#f87171;--code:#07142b;
+  --fd:'Space Grotesk',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#040b18;background-image:radial-gradient(ellipse 80% 55% at 72% 12%,rgba(37,99,235,0.22),transparent 65%),radial-gradient(ellipse 65% 45% at 15% 80%,rgba(14,165,233,0.12),transparent 60%),linear-gradient(180deg,#040b18 0%,#061227 55%,#030914 100%);background-attachment:fixed;color:var(--fg);font:15px/1.6 var(--fb);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.28;background-image:linear-gradient(to right,rgba(56,189,248,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,189,248,.07) 1px,transparent 1px);background-size:28px 28px}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--fd);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.01em}
+h2{font-size:clamp(22px,3.4vw,30px);margin-bottom:6px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+code,.mono{font-family:var(--fm);font-size:.92em}
+.hero{padding-block:34px 18px}
+.hero p{color:var(--muted);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:600 12px var(--fm);padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted)}
+nav.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+nav.top div{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:thin}
+nav.top a{flex:none;font:500 13px var(--fb);color:var(--muted);text-decoration:none;padding:5px 11px;border-radius:99px}
+nav.top a:hover,nav.top a:focus-visible{background:var(--hl);color:var(--fg);outline:none}
+.sec{padding-top:40px;scroll-margin-top:56px}
+.sec>.sub{color:var(--muted);margin-bottom:14px}
+.def,.hing{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px;background:var(--surface);max-width:none}
+.def{border-left:4px solid var(--accent)}
+.hing{border-left:4px solid var(--amb)}
+.tag{display:block;font:700 11px var(--fm);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;color:var(--accent)}
+.hing .tag{color:var(--amb)}
+.def p:last-child,.hing p:last-child{margin-bottom:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:14px}
+.eq{font:600 15px var(--fm);background:var(--code);border-radius:6px;padding:8px 12px;display:inline-block;margin:2px 0 8px;overflow-wrap:anywhere}
+.fig{overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:300px;max-height:320px}
+svg text{fill:var(--fg);font-family:var(--fb)}
+svg .lb{font:600 13px var(--fm)}
+svg .gt{font:600 9px var(--fm);text-anchor:middle;fill:var(--muted)}
+svg .g{fill:var(--surface);stroke:var(--fg);stroke-width:1.6}
+svg .w{fill:none;stroke:var(--wire);stroke-width:2.4;stroke-linejoin:round;transition:stroke .12s}
+svg .w.on{stroke:var(--on)}
+svg .w.amb{stroke:var(--amb)}
+svg .dot{fill:var(--fg)}
+svg .ln{fill:none;stroke:var(--fg);stroke-width:1.6}
+svg .bx{fill:var(--surface);stroke:var(--fg);stroke-width:1.8}
+svg .bx.on{fill:var(--hl);stroke:var(--accent)}
+svg .arr{fill:none;stroke:var(--muted);stroke-width:1.8}
+svg .small{font:500 11px var(--fm);fill:var(--muted)}
+svg .ind{fill:var(--surface);stroke:var(--wire);stroke-width:2.2}
+svg .ind.on{fill:var(--on);stroke:var(--on)}
+nav.top .btn{flex:none;margin-left:auto;padding:3px 12px;min-height:30px;font-size:12px}
+table{border-collapse:collapse;width:100%}
+.tw{overflow-x:auto}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:center;font-size:14px}
+th{background:var(--soft);font:600 13px var(--fm)}
+td{font-family:var(--fm)}
+.tt tr.cur td{background:var(--hl);font-weight:700}
+.cmp td,.cmp th{text-align:left;font-family:var(--fb)}
+.cmp th{font-family:var(--fb)}
+.cap{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;min-width:0}
+.sim-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dname{font:700 14px var(--fd)}
+select{font:500 13px var(--fb);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;max-width:100%}
+.leds{display:flex;gap:8px;flex-wrap:wrap}
+.led{font:700 13px var(--fm);padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--soft);color:var(--muted);min-width:58px;text-align:center}
+.led.on{background:var(--q);border-color:var(--q);color:var(--surface)}
+.led.amb.on{background:var(--amb);border-color:var(--amb);color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px}
+.ins,.clkc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,.tg{font:600 13px var(--fm);border:1px solid var(--line);background:var(--soft);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer;min-height:36px}
+.btn:hover,.tg:hover{border-color:var(--accent)}
+.btn:focus-visible,.tg:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tg[aria-pressed="true"]{background:var(--inp);color:#fff;border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--clk);color:#fff;border-color:var(--accent)}
+.note{font:500 13px var(--fm);background:var(--code);border-radius:6px;padding:7px 10px;margin:0 0 8px;max-width:none;min-height:2.3em;overflow-wrap:anywhere}
+canvas.tim{display:block;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);margin-bottom:10px}
+ul.pts,ol.pts{margin:0 0 10px;padding-left:20px;max-width:68ch}
+ul.pts li,ol.pts li{margin-bottom:4px}
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin-top:10px}
+.mcell{border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--soft);font:600 13px var(--fm);text-align:center;cursor:pointer;transition:border-color .12s,background .12s}
+.mcell.sel{border-color:var(--accent);background:var(--hl)}
+.mcell .addr{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.rom-mat td.fuse{background:var(--hl);color:var(--accent);font-weight:700}
+.foot{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){svg .w{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>Counter and Memory Lab</h1>
+  <p>Counter se Shift Registers aur RAM/ROM tak: har topic mein English definition, Hinglish explanation, live circuit, timing waveform aur interactive simulator.</p>
+  <div class="chips">
+    <span class="chip">Counter &amp; Memory</span>
+    <span class="chip">4+1 hours</span>
+    <span class="chip">Counters: Ripple · Sync · Mod-N · Ring · Johnson</span>
+    <span class="chip">Registers: SISO · SIPO · PISO · PIPO</span>
+    <span class="chip">Memory: RAM · SRAM · DRAM · ROM · PROM · EPROM · EEPROM</span>
+  </div>
+</header>
+
+<nav class="top" aria-label="Topics"><div>
+  <a href="#cbasic">Counter Basics</a><a href="#async">Async Counter</a><a href="#sync">Sync &amp; Mod-N</a><a href="#ring">Ring &amp; Johnson</a><a href="#reg">Register Basics</a><a href="#siso">SISO</a><a href="#sipo">SIPO</a><a href="#piso">PISO</a><a href="#pipo">PIPO</a><a href="#membasic">Memory Basics</a><a href="#ram">RAM</a><a href="#rom">ROM</a><a href="#rev">Revision</a><button type="button" class="btn" id="gp" aria-pressed="false">Pause all</button>
+</div></nav>
+
+<!-- ============ COUNTER BASICS ============ -->
+<section class="sec" id="cbasic">
+  <h2>Basic concept of counter</h2>
+  <p class="sub">Clock pulses ginne wala sequential circuit.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>counter</b> is a sequential logic circuit built from flip-flops that steps through a predefined sequence of binary states upon receiving clock pulses. With <b>n flip-flops</b>, a counter can have at most <b>2ⁿ distinct states</b> (0 to 2ⁿ − 1).</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Counter ek aisa digital circuit hai jo clock ke har pulse ko ginta hai aur binary mein output deta hai (jaise 000 → 001 → 010 → 011 ...). Agar <b>n flip-flops</b> hain to maximum <b>2ⁿ</b> states count kar sakta hai. Jitni states wo ek cycle mein ghoomta hai, use uska <b>Modulus (MOD)</b> kehte hain.</p></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Key terms</h3>
+      <ul class="pts">
+        <li><b>Modulus (MOD-N)</b>: Number of unique states before repeating (e.g., MOD-8 = 0 to 7; MOD-10 / Decade = 0 to 9).</li>
+        <li><b>Flip-flops needed</b>: Smallest <i>n</i> such that <b>2ⁿ ≥ N</b> (e.g., MOD-10 needs 4 FFs since 2³ &lt; 10 ≤ 2⁴).</li>
+        <li><b>Frequency division</b>: Output MSB frequency = <b>f_clk / N</b>.</li>
+        <li><b>Up / Down</b>: Counts 0 → N−1 (Up) or N−1 → 0 (Down).</li>
+      </ul>
+    </div>
+    <div class="card tw">
+      <h3>Asynchronous vs Synchronous</h3>
+      <table class="cmp"><thead><tr><th></th><th>Asynchronous (Ripple)</th><th>Synchronous</th></tr></thead><tbody>
+        <tr><th>Clock</th><td>Only first FF gets CLK; others clocked by previous FF</td><td>All FFs share one common CLK</td></tr>
+        <tr><th>Speed</th><td>Slower (cumulative propagation delay n·tpd)</td><td>Faster (single tpd + gate delay)</td></tr>
+        <tr><th>Circuit</th><td>Simple, less hardware</td><td>Needs combinational logic gates</td></tr>
+        <tr><th>Glitches</th><td>Decoding glitches possible</td><td>No ripple delay glitches</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ASYNC COUNTER ============ -->
+<section class="sec" id="async">
+  <h2>Asynchronous (Ripple) Counter</h2>
+  <p class="sub">Ek FF ka output agle FF ka clock banta hai.</p>
+  <div class="def"><span class="tag">Definition</span><p>In an <b>asynchronous (ripple) counter</b>, T (or JK with J = K = 1) flip-flops are connected in cascade. Only the LSB flip-flop (FF0) receives the external clock; each subsequent flip-flop is triggered by the output of the preceding flip-flop. For a rising-edge FF, connecting Q′ to the next CLK counts <b>UP</b>; connecting Q to the next CLK counts <b>DOWN</b>.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Ripple counter mein external clock sirf pehle flip-flop (FF0) ko jaati hai. Jab FF0 toggle karta hai, tab uska signal FF1 ko trigger karta hai, aur FF1 ka signal FF2 ko — bilkul domino effect ya paani ki ripple ki tarah! Isliye isme delay judta jaata hai.</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-async" viewBox="0 0 600 190" role="img" aria-label="3-bit ripple up counter using T flip-flops"></svg><p class="cap">Orange wires = logic 1. In Up mode, Q′ clocks the next FF; in Down mode, Q clocks the next FF.</p></div>
+  <div class="sim" data-sim="async" data-circ="c-async" data-auto="1"></div>
+</section>
+
+<!-- ============ SYNC & MOD-N COUNTER ============ -->
+<section class="sec" id="sync">
+  <h2>Synchronous &amp; Mod-N Counter</h2>
+  <p class="sub">Sab flip-flops ko ek saath common clock.</p>
+  <div class="def"><span class="tag">Definition</span><p>In a <b>synchronous counter</b>, all flip-flops are clocked simultaneously by the same clock pulse. Combinational gates decide when each higher-order flip-flop toggles (for a 3-bit binary up counter: <b>T0 = 1</b>, <b>T1 = Q0</b>, <b>T2 = Q1·Q0</b>). A <b>MOD-N counter</b> resets automatically when it reaches count N (for example, MOD-10 decade counter resets at binary 1010).</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Synchronous counter mein sab FFs ko ek hi clock ek saath lagti hai, isliye ripple delay nahi hota. T1 = Q0 aur T2 = Q1·Q0 lagane se har FF sahi waqt par ek saath update hota hai. Agar hume 10 tak hi gin-na ho (MOD-10 / Decade counter), to 1010 (10) aate hi NAND gate sab FFs ko clear karke 0000 par le aata hai.</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-sync" viewBox="0 0 600 205" role="img" aria-label="3-bit synchronous counter with common clock"></svg><p class="cap">Every FF shares CLK. Select Mod-8, Mod-6, or Mod-10 (Decade) below to watch the reset logic in action.</p></div>
+  <div class="sim" data-sim="sync" data-circ="c-sync" data-auto="0"></div>
+</section>
+
+<!-- ============ RING & JOHNSON ============ -->
+<section class="sec" id="ring">
+  <h2>Ring &amp; Johnson Counter</h2>
+  <p class="sub">Shift register ke feedback se banne wale special counters.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>Ring counter</b> connects the output Q of the last flip-flop back to the serial input D of the first flip-flop, circulating a single 1 (giving <b>N states</b> for N flip-flops). A <b>Johnson (Twisted Ring) counter</b> feeds the inverted output <b>Q′</b> back to the first D input, producing <b>2N states</b> with glitch-free decoding.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Ring counter mein aakhri FF ka Q pehle FF ke D mein jaata hai — ek single '1' gol-gol ghoomta hai (4 FF = 4 states: 1000 → 0100 → 0010 → 0001). Johnson counter mein Q ki jagah <b>Q′</b> wapas pehle FF mein jaata hai, isse double states milti hain (4 FF = 8 states: 0000 → 1000 → 1100 → 1110 → 1111 → 0111 → 0011 → 0001 → 0000).</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-ring" viewBox="0 0 600 190" role="img" aria-label="4-bit ring and johnson counter"></svg><p class="cap">Switch between Ring (Q → D0) and Johnson (Q′ → D0) below and watch the feedback loop.</p></div>
+  <div class="sim" data-sim="ring" data-circ="c-ring" data-auto="0"></div>
+</section>
+
+<!-- ============ REGISTER BASICS ============ -->
+<section class="sec" id="reg">
+  <h2>Basic concept of Register</h2>
+  <p class="sub">Multi-bit data store aur shift karne wala circuit.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>register</b> is a group of flip-flops (typically D flip-flops) sharing a common clock to store an <b>n-bit binary word</b> (1 flip-flop per bit). A <b>shift register</b> connects flip-flops in a chain so stored bits move left or right by one position on each active clock edge.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Ek flip-flop sirf 1 bit store karta hai. Jab 4 ya 8 bits ek saath store karne hon, to hum 4 ya 8 D flip-flops ek saath lagate hain — isi ko <b>Register</b> kehte hain. Agar ek FF ka output agle FF ke input mein jodein to data har clock par aage khisakta hai, ise <b>Shift Register</b> kehte hain.</p></div>
+  <div class="card tw">
+    <h3>4 Types of Shift Registers</h3>
+    <table class="cmp"><thead><tr><th>Type</th><th>Data Entry</th><th>Data Output</th><th>Clock pulses (n bits)</th><th>Main Use</th></tr></thead><tbody>
+      <tr><th>SISO</th><td>Serial (1 bit/clk)</td><td>Serial (1 bit/clk)</td><td>n in, n−1 out (total 2n−1)</td><td>Time delay, serial buffer</td></tr>
+      <tr><th>SIPO</th><td>Serial (1 bit/clk)</td><td>Parallel (all at once)</td><td>n pulses to load</td><td>Serial-to-parallel (UART/SPI RX)</td></tr>
+      <tr><th>PISO</th><td>Parallel (all at once)</td><td>Serial (1 bit/clk)</td><td>1 load + n−1 shift</td><td>Parallel-to-serial (UART/SPI TX)</td></tr>
+      <tr><th>PIPO</th><td>Parallel (all at once)</td><td>Parallel (all at once)</td><td>1 clock pulse</td><td>Temporary data storage / CPU latch</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ============ SISO ============ -->
+<section class="sec" id="siso">
+  <h2>SISO — Serial-In Serial-Out</h2>
+  <p class="sub">Ek-ek bit andar aata hai, ek-ek bit bahar nikalta hai.</p>
+  <div class="def"><span class="tag">Definition</span><p>In a <b>SISO shift register</b>, data bits enter serially at D0 (one bit per clock edge), shift through Q0 → Q1 → Q2 → Q3 on successive clock pulses, and exit serially from Q3. It introduces an <b>n-clock delay</b> for an n-bit register.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>SISO bilkul ek pipe line jaisa hai: aap <code>Din</code> par 1 bit rakho aur Clock dabao, wo bit FF0 mein gaya. Agli clock par FF0 wala bit FF1 mein khisak jaata hai aur naya bit FF0 mein aata hai. 4 clock ke baad pehla bit Q3 (Out) par pahunchta hai!</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-siso" viewBox="0 0 600 175" role="img" aria-label="4-bit SISO shift register"></svg></div>
+  <div class="sim" data-sim="siso" data-circ="c-siso"></div>
+</section>
+
+<!-- ============ SIPO ============ -->
+<section class="sec" id="sipo">
+  <h2>SIPO — Serial-In Parallel-Out</h2>
+  <p class="sub">Serial data ko parallel bus mein badalna.</p>
+  <div class="def"><span class="tag">Definition</span><p>In a <b>SIPO shift register</b>, data is shifted in serially one bit per clock pulse, while the outputs of all flip-flops (<b>Q0, Q1, Q2, Q3</b>) are brought out simultaneously as a parallel word. After 4 clock pulses, all 4 bits are available in parallel.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Jab wire ek hi ho (serial communication) par CPU ya LEDs ko 4-bit ek saath chahiye hon, tab SIPO use hota hai (jaise 74HC595 IC). 4 clock pulses mein 4 bits shift hokar andar aate hain, aur phir Q0–Q3 par ek saath read ho jaate hain.</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-sipo" viewBox="0 0 600 190" role="img" aria-label="4-bit SIPO shift register"></svg></div>
+  <div class="sim" data-sim="sipo" data-circ="c-sipo"></div>
+</section>
+
+<!-- ============ PISO ============ -->
+<section class="sec" id="piso">
+  <h2>PISO — Parallel-In Serial-Out</h2>
+  <p class="sub">Parallel word ko ek-ek bit karke serial bhejna.</p>
+  <div class="def"><span class="tag">Definition</span><p>A <b>PISO shift register</b> loads all n input bits (<b>P0–P3</b>) simultaneously in one clock when <b>SH/LD′ = 0 (Load)</b>, and then shifts them out one bit per clock at Q3 when <b>SH/LD′ = 1 (Shift)</b>. A combinational multiplexer gate in front of each D input selects between parallel load and previous Q.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>PISO mein ek control pin hoti hai: <b>SH/LD′</b>. Jab <code>SH/LD′ = 0 (LOAD)</code> ho, to P0–P3 ka poora 4-bit data ek hi clock mein load ho jaata hai. Phir <code>SH/LD′ = 1 (SHIFT)</code> karke har clock par ek-ek bit Q3 se serial bahar nikalte hain.</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-piso" viewBox="0 0 600 200" role="img" aria-label="4-bit PISO shift register with load/shift control"></svg></div>
+  <div class="sim" data-sim="piso" data-circ="c-piso"></div>
+</section>
+
+<!-- ============ PIPO ============ -->
+<section class="sec" id="pipo">
+  <h2>PIPO — Parallel-In Parallel-Out</h2>
+  <p class="sub">Sabse fast register: ek hi clock mein load aur read.</p>
+  <div class="def"><span class="tag">Definition</span><p>In a <b>PIPO register</b>, all n bits (P0–P3) are applied simultaneously to the D inputs of n independent D flip-flops sharing a common clock, and all n outputs (Q0–Q3) appear simultaneously after <b>one active clock edge</b>. There is no shifting between stages.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>PIPO mein koi shifting nahi hoti — 4 independent D flip-flops ek hi clock share karte hain. P0–P3 set karo aur 1 clock pulse do, poora 4-bit word ek saath Q0–Q3 par store aur available ho jaata hai. CPU ke general-purpose registers aise hi kaam karte hain.</p></div>
+  <div class="card fig" style="margin-bottom:14px"><svg id="c-pipo" viewBox="0 0 600 180" role="img" aria-label="4-bit PIPO parallel register"></svg></div>
+  <div class="sim" data-sim="pipo" data-circ="c-pipo"></div>
+</section>
+
+<!-- ============ MEMORY BASICS ============ -->
+<section class="sec" id="membasic">
+  <h2>Fundamental concepts of Memory</h2>
+  <p class="sub">Address lines, word size aur capacity ka formula.</p>
+  <div class="def"><span class="tag">Definition</span><p>Semiconductor <b>memory</b> stores binary information in an array of <b>memory cells</b> organized as <b>M words × N bits per word</b>. An <b>n-bit address bus</b> selects one of <b>M = 2ⁿ</b> unique memory locations, and an <b>N-bit data bus</b> transfers one word during a Read or Write operation.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>Memory ko ek multi-storey locker ki tarah samjho: har locker ka ek unique <b>Address</b> hota hai aur har locker mein <b>Word size</b> (jaise 4 bit ya 8 bit) data rakha jaata hai. Agar <b>n address lines</b> hain to total locations = <b>2ⁿ</b>. Total Capacity = <b>2ⁿ × Word Size</b> bits.</p></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Memory capacity &amp; pins</h3>
+      <div class="eq">Capacity = 2ⁿ × m bits</div>
+      <ul class="pts">
+        <li><b>Address lines (n)</b>: Selects 1 out of 2ⁿ words (e.g., 10 lines = 1K locations, 12 lines = 4K).</li>
+        <li><b>Data lines (m)</b>: Bits read/written at once (word length).</li>
+        <li><b>Control signals</b>: <code>CS</code> (Chip Select), <code>RD/OE</code> (Read/Output Enable), <code>WE</code> (Write Enable).</li>
+        <li><b>Volatile vs Non-volatile</b>: Volatile loses data when power turns off (RAM); Non-volatile keeps data (ROM).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Interactive capacity calculator</h3>
+      <div class="ctl">
+        <label>Address lines (n): <select id="memN"><option value="3">3 (8 loc)</option><option value="4">4 (16 loc)</option><option value="8">8 (256 loc)</option><option value="10" selected>10 (1K loc)</option><option value="12">12 (4K loc)</option><option value="16">16 (64K loc)</option></select></label>
+        <label>Word width (m): <select id="memM"><option value="4">4-bit</option><option value="8" selected>8-bit (1 Byte)</option><option value="16">16-bit</option></select></label>
+      </div>
+      <div class="note" id="memCalcOut"></div>
+      <p class="cap">Try changing n and m to see how address lines scale locations exponentially.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RAM ============ -->
+<section class="sec" id="ram">
+  <h2>RAM — Random Access Memory</h2>
+  <p class="sub">Read aur Write dono possible — volatile main memory.</p>
+  <div class="def"><span class="tag">Definition</span><p><b>RAM (Random Access Memory)</b> is volatile read/write semiconductor memory where any memory address can be accessed directly in the same constant time regardless of physical location. The two main types are <b>SRAM (Static RAM)</b> and <b>DRAM (Dynamic RAM)</b>.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>RAM mein hum kisi bhi address par directly data <b>Read</b> aur <b>Write</b> dono kar sakte hain, aur har address tak pahunchne ka time barabar hota hai (isliye Random Access). Power band hone par RAM ka data mit jaata hai (volatile).</p></div>
+  <div class="grid">
+    <div class="card tw">
+      <h3>SRAM vs DRAM</h3>
+      <table class="cmp"><thead><tr><th>Property</th><th>SRAM (Static RAM)</th><th>DRAM (Dynamic RAM)</th></tr></thead><tbody>
+        <tr><th>Storage element</th><td>6-transistor flip-flop latch (6T)</td><td>1 transistor + 1 capacitor (1T-1C)</td></tr>
+        <tr><th>Refresh needed?</th><td>No (holds while powered)</td><td>Yes (periodic refresh every few ms)</td></tr>
+        <tr><th>Speed</th><td>Very fast (few ns)</td><td>Slower than SRAM</td></tr>
+        <tr><th>Density &amp; Cost</th><td>Lower density, expensive</td><td>Very high density, cheaper</td></tr>
+        <tr><th>Typical use</th><td>CPU Cache (L1, L2, L3)</td><td>System Main Memory (DDR4/DDR5)</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card fig">
+      <h3>RAM cell &amp; block structure</h3>
+      <svg viewBox="0 0 420 195" role="img" aria-label="RAM block diagram showing address decoder, memory array, R/W and CS">
+        <rect class="bx" x="20" y="35" width="95" height="120" rx="5"/><text x="67" y="90" text-anchor="middle" class="lb">Address</text><text x="67" y="108" text-anchor="middle" class="lb">Decoder</text>
+        <rect class="bx on" x="155" y="25" width="160" height="140" rx="5"/><text x="235" y="88" text-anchor="middle" class="lb">8 × 4 RAM</text><text x="235" y="106" text-anchor="middle" class="small">Memory Array</text>
+        <path class="w on" d="M2,65 H20 M2,95 H20 M2,125 H20"/><text x="4" y="56" class="small">A2..A0</text>
+        <path class="w" d="M115,50 H155 M115,80 H155 M115,110 H155 M115,140 H155"/>
+        <path class="w on" d="M315,75 H405 M315,115 H405"/><text x="330" y="66" class="small">Data In</text><text x="326" y="106" class="small">Data Out</text>
+        <path class="w amb" d="M195,185 V165 M275,185 V165"/><text x="176" y="192" class="small">WE/RD</text><text x="266" y="192" class="small">CS</text>
+      </svg>
+      <p class="cap">Decoder picks one word line; WE writes Data In to that row, RD drives it to Data Out.</p>
+    </div>
+  </div>
+  <div class="sim" id="ramSim">
+    <div class="sim-head"><span class="dname">Interactive 8 × 4 RAM Read/Write Simulator</span><div class="leds" id="ramLeds"></div></div>
+    <div class="ctl">
+      <div class="ins" id="ramAddrBtns"></div>
+      <div class="ins" id="ramDataBtns"></div>
+      <div class="clkc">
+        <button type="button" class="btn" id="ramWrite">Write (WE)</button>
+        <button type="button" class="btn" id="ramRead">Read (RD)</button>
+        <button type="button" class="btn" id="ramClear">Clear RAM</button>
+      </div>
+    </div>
+    <p class="note" id="ramMsg">Select an address (0–7), set 4-bit Data In, and press Write (WE) or Read (RD).</p>
+    <div class="mem-grid" id="ramCells"></div>
+  </div>
+</section>
+
+<!-- ============ ROM ============ -->
+<section class="sec" id="rom">
+  <h2>ROM — Read Only Memory &amp; Types</h2>
+  <p class="sub">Non-volatile memory: power jaane par bhi data safe rehta hai.</p>
+  <div class="def"><span class="tag">Definition</span><p><b>ROM (Read Only Memory)</b> is non-volatile semiconductor memory used to permanently store firmware, bootloaders, and lookup tables. Structurally, a ROM consists of a <b>fixed AND decoder</b> (generating all 2ⁿ minterms) followed by a <b>programmable OR matrix</b>.</p></div>
+  <div class="hing"><span class="tag">Hinglish</span><p>ROM mein data permanently store hota hai — computer band karne par bhi data nahi udta (non-volatile). Iske andar ek fixed Decoder hota hai jo address select karta hai, aur ek OR matrix jisme diode/fuse connections decide karte hain ki kis address par kya output milega.</p></div>
+  <div class="card tw" style="margin-bottom:14px">
+    <h3>Types of ROM</h3>
+    <table class="cmp"><thead><tr><th>Type</th><th>Full Form</th><th>How programmed / erased</th><th>Key Feature</th></tr></thead><tbody>
+      <tr><th>Mask ROM (MROM)</th><td>Masked ROM</td><td>Hardwired by manufacturer at fabrication</td><td>Cheapest for huge volume; cannot change later</td></tr>
+      <tr><th>PROM</th><td>Programmable ROM</td><td>User blows fuses once with a PROM programmer</td><td>OTP (One-Time Programmable)</td></tr>
+      <tr><th>EPROM</th><td>Erasable PROM</td><td>Erased by shining <b>UV light</b> through quartz window (~20 min)</td><td>Re-programmable, must remove chip to erase</td></tr>
+      <tr><th>EEPROM</th><td>Electrically Erasable PROM</td><td>Erased &amp; written <b>electrically</b> byte-by-byte</td><td>No UV light needed; in-circuit writable</td></tr>
+      <tr><th>Flash Memory</th><td>Flash EEPROM</td><td>Erased electrically in large <b>blocks/sectors</b></td><td>Very fast &amp; high density (USB, SSD, BIOS)</td></tr>
+    </tbody></table>
+  </div>
+  <div class="sim" id="romSim">
+    <div class="sim-head"><span class="dname">Interactive 8 × 4 ROM Decoder + OR Matrix Lookup</span><div class="leds" id="romLeds"></div></div>
+    <div class="ctl">
+      <div class="ins" id="romAddrBtns"></div>
+      <span class="cap" style="margin:0">Tap any address bit or matrix row to inspect stored word (pre-programmed 7-seg / square-ish lookup).</span>
+    </div>
+    <p class="note" id="romMsg">Address 000 selected → decoder activates Word Line W0 → Data Out = 0001.</p>
+    <div class="tw"><table class="tt" id="romTable"></table></div>
+  </div>
+</section>
+
+<!-- ============ REVISION ============ -->
+<section class="sec" id="rev">
+  <h2>Revision sheet</h2>
+  <div class="grid">
+    <div class="card tw">
+      <h3>Counters quick reference</h3>
+      <table class="cmp"><thead><tr><th>Counter (n FFs)</th><th>MOD</th><th>Max Delay</th><th>Notes</th></tr></thead><tbody>
+        <tr><th>Binary Ripple</th><td>2ⁿ</td><td>n · tpd</td><td>Simple, async clock ripple</td></tr>
+        <tr><th>Synchronous</th><td>2ⁿ</td><td>tpd + gate</td><td>Fast, common clock</td></tr>
+        <tr><th>Decade (BCD)</th><td>10</td><td>—</td><td>4 FFs, resets on 1010</td></tr>
+        <tr><th>Ring</th><td>n</td><td>1 · tpd</td><td>Feedback Q → D0</td></tr>
+        <tr><th>Johnson</th><td>2n</td><td>1 · tpd</td><td>Feedback Q′ → D0</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card tw">
+      <h3>RAM vs ROM</h3>
+      <table class="cmp"><thead><tr><th></th><th>RAM</th><th>ROM</th></tr></thead><tbody>
+        <tr><th>Volatility</th><td>Volatile (loses data)</td><td>Non-volatile (keeps data)</td></tr>
+        <tr><th>Operation</th><td>Fast Read &amp; Write</td><td>Primarily Read (or slow write)</td></tr>
+        <tr><th>Types</th><td>SRAM, DRAM</td><td>MROM, PROM, EPROM, EEPROM, Flash</td></tr>
+        <tr><th>Use</th><td>OS, running programs, cache</td><td>BIOS/UEFI, firmware, boot code</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <p class="foot">Tip: Har simulator mein <b>Auto</b> chala kar waveform canvas dekh sakte ho — upar wala trace CLK hai aur neeche outputs Q0–Q3 hain.</p>
+</section>
+
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const T=(x,y,s,c='lb')=>`<text class="${c}" x="${x}" y="${y}">${s}</text>`;
+const D=(x,y)=>`<circle class="dot" cx="${x}" cy="${y}" r="3.5"/>`;
+
+function ffBox(x,y,name,type,qVal,clkLabel=''){
+  const on=qVal?' on':'';
+  return `<rect class="bx${on}" x="${x}" y="${y}" width="84" height="90" rx="5"/>`+
+    T(x+42,y+24,name,'lb" text-anchor="middle')+
+    T(x+42,y+44,type,'small" text-anchor="middle')+
+    T(x+16,y+32,type.startsWith('T')?'T':'D','small')+
+    `<path class="ln" d="M${x},62 L${x+12},70 L${x},78"/>`+
+    T(x+16,y+74,clkLabel,'small')+
+    T(x+66,y+32,'Q','small')+T(x+66,y+74,'Q′','small');
+}
+
+/* ---------- Circuit SVG Builders ---------- */
+function drawAsyncCirc(id,st){
+  const q=st.q, down=st.down;
+  const xs=[66,220,374];
+  let s=`<path class="w on" d="M26,24 H406 M90,24 V44 M244,24 V44 M398,24 V44"/>`+T(4,28,'T=1');
+  s+=`<path class="w${st.clk?' on':''}" d="M20,104 H66"/>`+T(2,108,'CLK');
+  xs.forEach((x,i)=>{
+    s+=ffBox(x,44,'FF'+i,'T-FF',q[i]);
+    const qOn=q[i]?' on':'', qnOn=(!q[i])?' on':'';
+    s+=`<path class="w${qOn}" d="M${x+84},70 H${x+128} V26 M${x+110},70 V142"/>`+
+       `<circle class="ind${qOn}" cx="${x+110}" cy="148" r="7"/>`+T(x+102,170,'Q'+i);
+    if(i<2){
+      const nextX=xs[i+1];
+      if(!down){
+        s+=`<path class="w${qnOn}" d="M${x+84},114 H${x+114} V104 H${nextX}"/>`+T(x+90,128,'Q'+i+'′','small');
+      }else{
+        s+=`<path class="w${qOn}" d="M${x+84},70 H${x+114} V104 H${nextX}"/>`+D(x+114,70);
+      }
+    }
+  });
+  $('#'+id).innerHTML=s;
+}
+
+function drawSyncCirc(id,st){
+  const q=st.q;
+  const xs=[66,220,374,500];
+  const count=st.mod===10?4:3;
+  const t1=q[0], t2=q[0]&q[1], t3=q[0]&q[1]&q[2];
+  let s=`<path class="w${st.clk?' on':''}" d="M20,148 H${xs[count-1]+12} `+
+    xs.slice(0,count).map(x=>`M${x},148 V104 H${x}`).join(' ')+`"/>`+T(4,152,'CLK');
+  const ts=[1,t1,t2,t3];
+  for(let i=0;i<count;i++){
+    const x=xs[i];
+    s+=`<path class="w${ts[i]?' on':''}" d="M${x-26},62 H${x}"/>`+T(x-28,54,'T='+ts[i],'small');
+    s+=ffBox(x,34,'FF'+i,'T-FF',q[i]);
+    const qOn=q[i]?' on':'';
+    s+=`<path class="w${qOn}" d="M${x+84},60 H${x+104}"/>`+
+       `<circle class="ind${qOn}" cx="${x+112}" cy="60" r="6"/>`+T(x+106,82,'Q'+i);
+  }
+  if(st.mod!==8){
+    s+=`<rect class="bx amb" x="180" y="162" width="220" height="30" rx="5"/>`+
+       T(290,181,`MOD-${st.mod} Reset Logic → CLR`,'small" text-anchor="middle');
+  }
+  $('#'+id).innerHTML=s;
+}
+
+function drawRingCirc(id,st){
+  const q=st.q, xs=[62,192,322,452], john=st.john;
+  let s=`<path class="w${st.clk?' on':''}" d="M20,146 H452 `+xs.map(x=>`M${x},146 V104`).join(' ')+`"/>`+T(4,150,'CLK');
+  const fb=john?(1-q[3]):q[3];
+  s+=`<path class="w${fb?' on':''}" d="M536,${john?108:66} H570 V20 H34 V62 H62"/>`+
+     T(300,14,john?'Twisted Feedback: Q3′ → D0':'Ring Feedback: Q3 → D0','small" text-anchor="middle');
+  xs.forEach((x,i)=>{
+    s+=ffBox(x,34,'FF'+i,'D-FF',q[i]);
+    const qOn=q[i]?' on':'';
+    if(i<3)s+=`<path class="w${qOn}" d="M${x+84},66 H${xs[i+1]}"/>`;
+    s+=`<circle class="ind${qOn}" cx="${x+42}" cy="172" r="7"/>`+T(x+54,176,'Q'+i);
+  });
+  $('#'+id).innerHTML=s;
+}
+
+function drawShiftCirc(id,st,mode){
+  const q=st.q, xs=[72,200,328,456];
+  let s=`<path class="w${st.clk?' on':''}" d="M20,146 H456 `+xs.map(x=>`M${x},146 V104`).join(' ')+`"/>`+T(4,150,'CLK');
+  if(mode==='siso'||mode==='sipo'){
+    s+=`<path class="w${st.din?' on':''}" d="M20,66 H72"/>`+T(4,56,'Din='+st.din);
+    xs.forEach((x,i)=>{
+      s+=ffBox(x,34,'FF'+i,'D-FF',q[i]);
+      const qOn=q[i]?' on':'';
+      if(i<3)s+=`<path class="w${qOn}" d="M${x+84},66 H${xs[i+1]}"/>`;
+      else s+=`<path class="w${qOn}" d="M${x+84},66 H580"/>`+T(552,56,'Out='+q[3]);
+      if(mode==='sipo'){
+        s+=`<path class="w${qOn}" d="M${x+100},66 V166"/>`+(i<3?D(x+100,66):'')+
+           `<circle class="ind${qOn}" cx="${x+100}" cy="172" r="7"/>`+T(x+110,176,'Q'+i);
+      }
+    });
+  }else if(mode==='piso'){
+    const ld=st.load;
+    s+=`<path class="w${ld?' amb':''}" d="M20,20 H560"/>`+T(4,14,ld?'SH/LD′ = 0 (LOAD)':'SH/LD′ = 1 (SHIFT)','small');
+    xs.forEach((x,i)=>{
+      s+=ffBox(x,46,'FF'+i,'D-FF',q[i]);
+      const pOn=st.p[i]?' on':'', qOn=q[i]?' on':'';
+      s+=`<path class="w${pOn}" d="M${x+42},26 V46"/>`+T(x+28,38,'P'+i+'='+st.p[i],'small');
+      if(i<3)s+=`<path class="w${qOn}" d="M${x+84},78 H${xs[i+1]}"/>`;
+      else s+=`<path class="w${qOn}" d="M${x+84},78 H580"/>`+T(542,68,'Sout='+q[3]);
+    });
+  }else{
+    xs.forEach((x,i)=>{
+      s+=ffBox(x,44,'FF'+i,'D-FF',q[i]);
+      const pOn=st.p[i]?' on':'', qOn=q[i]?' on':'';
+      s+=`<path class="w${pOn}" d="M${x-26},76 H${x}"/>`+T(x-28,66,'P'+i+'='+st.p[i],'small');
+      s+=`<path class="w${qOn}" d="M${x+84},76 H${x+104}"/>`+
+         `<circle class="ind${qOn}" cx="${x+110}" cy="76" r="6"/>`+T(x+104,98,'Q'+i);
+    });
+  }
+  $('#'+id).innerHTML=s;
+}
+
+/* ---------- Timing Canvas ---------- */
+function drawTiming(canvas,names,hist){
+  const dpr=window.devicePixelRatio||1, w=canvas.clientWidth||600, rh=24, pad=6, h=names.length*rh+pad*2;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.height=h+'px';
+  }
+  const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const cs=getComputedStyle(document.documentElement);
+  const col=v=>cs.getPropertyValue(v).trim();
+  c.fillStyle=col('--bg');c.fillRect(0,0,w,h);
+  const L=60, n=hist.length, step=Math.max(8,(w-L-8)/Math.max(24,n));
+  c.font='600 11px JetBrains Mono,monospace';c.textBaseline='middle';
+  names.forEach((nm,r)=>{
+    const y0=pad+r*rh+rh-4, y1=pad+r*rh+5;
+    c.fillStyle=col('--muted');c.fillText(nm,6,(y0+y1)/2);
+    c.strokeStyle=nm==='CLK'?col('--clk'):nm==='Din'||nm==='SH/LD′'?col('--accent'):col('--on');
+    c.lineWidth=2;c.beginPath();
+    for(let i=0;i<n;i++){
+      const x=L+i*step, v=hist[i][r], y=v?y1:y0;
+      if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+      c.lineTo(x+step,y);
+    }
+    c.stroke();
+  });
+}
+
+/* ---------- Simulators Registry ---------- */
+const TIMERS=[];
+function makeSim(host){
+  const kind=host.dataset.sim, circId=host.dataset.circ;
+  const hasInputs=kind==='siso'||kind==='sipo'||kind==='piso'||kind==='pipo';
+  let st={clk:0,q:[0,0,0,0],down:0,mod:8,john:0,din:1,load:1,p:[1,0,1,1],hist:[],auto:true,autoIn:hasInputs,vis:false,stepN:0};
+  if(kind==='ring')st.q=[1,0,0,0];
+  const MAXH=36;
+
+  function names(){
+    if(kind==='async')return ['CLK','Q0','Q1','Q2'];
+    if(kind==='sync')return st.mod===10?['CLK','Q0','Q1','Q2','Q3']:['CLK','Q0','Q1','Q2'];
+    if(kind==='ring')return ['CLK','Q0','Q1','Q2','Q3'];
+    if(kind==='siso')return ['CLK','Din','Q0','Q1','Q2','Q3'];
+    if(kind==='sipo')return ['CLK','Din','Q0','Q1','Q2','Q3'];
+    if(kind==='piso')return ['CLK','SH/LD′','Q0','Q1','Q2','Q3'];
+    return ['CLK','Q0','Q1','Q2','Q3'];
+  }
+  function snap(){
+    const base=[st.clk];
+    if(kind==='siso'||kind==='sipo')base.push(st.din);
+    if(kind==='piso')base.push(st.load?0:1);
+    const cnt=kind==='async'||(kind==='sync'&&st.mod!==10)?3:4;
+    for(let i=0;i<cnt;i++)base.push(st.q[i]);
+    st.hist.push(base);
+    if(st.hist.length>MAXH)st.hist.shift();
+  }
+
+  host.innerHTML=`
+    <div class="sim-head"><span class="dname">Live Simulator</span><div class="leds"></div></div>
+    <div class="ctl">
+      <div class="ins"></div>
+      <div class="clkc">
+        <button type="button" class="btn clk-step">Pulse CLK ↑</button>
+        <button type="button" class="btn clk-auto" aria-pressed="${st.auto}">${st.auto?'■ Stop':'▶ Auto'}</button>
+        ${hasInputs?`<button type="button" class="btn in-auto" aria-pressed="true">■ Stop inputs</button>`:''}
+        <button type="button" class="btn clk-rst">Reset</button>
+      </div>
+    </div>
+    <p class="note"></p>
+    <canvas class="tim"></canvas>
+    <div class="tw"><table></table></div>`;
+
+  const leds=$('.leds',host), ins=$('.ins',host), note=$('.note',host),
+        can=$('canvas.tim',host), tbl=$('table',host), autoBtn=$('.clk-auto',host), ainBtn=$('.in-auto',host);
+
+  function renderControls(){
+    if(kind==='async'){
+      ins.innerHTML=`<button type="button" class="tg" data-act="mode" aria-pressed="${!!st.down}">Mode: ${st.down?'DOWN (Q→CLK)':'UP (Q′→CLK)'}</button>`;
+    }else if(kind==='sync'){
+      ins.innerHTML=`<label>Modulus: <select data-act="mod"><option value="8"${st.mod===8?' selected':''}>MOD-8 (0–7)</option><option value="6"${st.mod===6?' selected':''}>MOD-6 (0–5)</option><option value="10"${st.mod===10?' selected':''}>MOD-10 Decade (0–9)</option></select></label>`;
+    }else if(kind==='ring'){
+      ins.innerHTML=`<button type="button" class="tg" data-act="john" aria-pressed="${!!st.john}">${st.john?'Johnson (Twisted Q′→D0)':'Ring (Q→D0)'}</button>`;
+    }else if(kind==='siso'||kind==='sipo'){
+      ins.innerHTML=`<button type="button" class="tg" data-act="din" aria-pressed="${!!st.din}">Din = ${st.din}</button>`;
+    }else if(kind==='piso'){
+      ins.innerHTML=`<button type="button" class="tg" data-act="load" aria-pressed="${!st.load}">SH/LD′ = ${st.load?0:1} (${st.load?'LOAD':'SHIFT'})</button>`+
+        st.p.map((v,i)=>`<button type="button" class="tg" data-p="${i}" aria-pressed="${!!v}">P${i}=${v}</button>`).join('');
+    }else if(kind==='pipo'){
+      ins.innerHTML=st.p.map((v,i)=>`<button type="button" class="tg" data-p="${i}" aria-pressed="${!!v}">P${i}=${v}</button>`).join('');
+    }
+  }
+
+  function stepEdge(){
+    if(kind==='async'){
+      const v=(st.q[2]<<2)|(st.q[1]<<1)|st.q[0];
+      const nv=st.down?(v+7)%8:(v+1)%8;
+      st.q=[nv&1,(nv>>1)&1,(nv>>2)&1,0];
+      note.textContent=`Ripple clock edge → count = ${nv} (${st.q.slice(0,3).reverse().join('')})`;
+    }else if(kind==='sync'){
+      const v=(st.q[3]<<3)|(st.q[2]<<2)|(st.q[1]<<1)|st.q[0];
+      const nv=(v+1)%st.mod;
+      st.q=[nv&1,(nv>>1)&1,(nv>>2)&1,(nv>>3)&1];
+      const bits=st.mod===10?4:3;
+      note.textContent=`Synchronous edge → count = ${nv} (${st.q.slice(0,bits).reverse().join('')})${nv===0?' [wrapped at MOD-'+st.mod+']':''}`;
+    }else if(kind==='ring'){
+      const fb=st.john?(1-st.q[3]):st.q[3];
+      st.q=[fb,st.q[0],st.q[1],st.q[2]];
+      note.textContent=`${st.john?'Johnson':'Ring'} shift → state = ${st.q.join('')}`;
+    }else if(kind==='siso'||kind==='sipo'){
+      st.q=[st.din,st.q[0],st.q[1],st.q[2]];
+      note.textContent=`Shifted Din=${st.din} into FF0 → [${st.q.join('')}]${kind==='siso'?', Serial Out Q3 = '+st.q[3]:', Parallel Out = '+st.q.join('')}`;
+    }else if(kind==='piso'){
+      if(st.load){
+        st.q=[...st.p];
+        note.textContent=`LOAD active (SH/LD′=0): Loaded P0..P3 = ${st.q.join('')} in 1 clock!`;
+      }else{
+        st.q=[0,st.q[0],st.q[1],st.q[2]];
+        note.textContent=`SHIFT active (SH/LD′=1): Shifted → [${st.q.join('')}], Serial Out Q3 = ${st.q[3]}`;
+      }
+    }else if(kind==='pipo'){
+      st.q=[...st.p];
+      note.textContent=`Parallel Load in 1 clock → Q0..Q3 = ${st.q.join('')}`;
+    }
+  }
+
+  function render(){
+    if(kind==='async')drawAsyncCirc(circId,st);
+    else if(kind==='sync')drawSyncCirc(circId,st);
+    else if(kind==='ring')drawRingCirc(circId,st);
+    else drawShiftCirc(circId,st,kind);
+
+    const cnt=kind==='async'||(kind==='sync'&&st.mod!==10)?3:4;
+    let ledHtml='';
+    if(kind==='async'||kind==='sync'){
+      const val=st.q.slice(0,cnt).reduce((a,b,i)=>a+(b<<i),0);
+      ledHtml=`<span class="led amb on">DEC = ${val}</span>`+
+        st.q.slice(0,cnt).map((v,i)=>`<span class="led${v?' on':''}">Q${i}=${v}</span>`).reverse().join('');
+    }else{
+      ledHtml=st.q.map((v,i)=>`<span class="led${v?' on':''}">Q${i}=${v}</span>`).join('');
+    }
+    leds.innerHTML=ledHtml;
+    drawTiming(can,names(),st.hist);
+
+    if(kind==='async'||kind==='sync'){
+      const dec=st.q.slice(0,cnt).reduce((a,b,i)=>a+(b<<i),0);
+      const maxN=kind==='async'?8:st.mod;
+      let rows='';
+      for(let k=0;k<maxN;k++){
+        const bs=Array.from({length:cnt},(_,j)=>(k>>(cnt-1-j))&1);
+        rows+=`<tr class="${k===dec?'cur':''}"><td>${k}</td>${bs.map(b=>`<td>${b}</td>`).join('')}</tr>`;
+      }
+      const hdr=Array.from({length:cnt},(_,j)=>`<th>Q${cnt-1-j}</th>`).join('');
+      tbl.innerHTML=`<thead><tr><th>Decimal</th>${hdr}</tr></thead><tbody>${rows}</tbody>`;
+    }else{
+      tbl.innerHTML=`<thead><tr><th>Stage</th><th>FF0 (Q0)</th><th>FF1 (Q1)</th><th>FF2 (Q2)</th><th>FF3 (Q3)</th></tr></thead>`+
+        `<tbody><tr class="cur"><td>Current</td>${st.q.map(v=>`<td>${v}</td>`).join('')}</tr></tbody>`;
+    }
+  }
+
+  const DIN_SEQ=[1,0,1,1,0,0,1,0];
+  function advanceAutoInputs(){
+    if(!st.autoIn)return;
+    if(kind==='siso'||kind==='sipo'){
+      st.din=DIN_SEQ[st.stepN%DIN_SEQ.length];
+    }else if(kind==='piso'){
+      const phase=st.stepN%5;
+      if(phase===0){
+        const val=(Math.floor(st.stepN/5)%15)+1;
+        st.p=[(val>>3)&1,(val>>2)&1,(val>>1)&1,val&1];
+        st.load=1;
+      }else{
+        st.load=0;
+      }
+    }else if(kind==='pipo'){
+      const val=(st.stepN%15)+1;
+      st.p=[(val>>3)&1,(val>>2)&1,(val>>1)&1,val&1];
+    }
+    st.stepN++;
+    renderControls();
+  }
+
+  function pulseClock(){
+    advanceAutoInputs();
+    st.clk=1;
+    stepEdge();
+    snap();
+    render();
+    setTimeout(()=>{st.clk=0;snap();render();},220);
+  }
+
+  function reset(){
+    st.clk=0;st.stepN=0;
+    st.q=kind==='ring'?[1,0,0,0]:[0,0,0,0];
+    st.hist=[];
+    snap();
+    note.textContent='Reset complete.';
+    render();
+  }
+
+  host.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('clk-step'))pulseClock();
+    else if(b.classList.contains('clk-rst'))reset();
+    else if(b.classList.contains('clk-auto')){
+      st.auto=!st.auto;
+      autoBtn.textContent=st.auto?'■ Stop':'▶ Auto';
+      autoBtn.setAttribute('aria-pressed',String(st.auto));
+    }else if(b.classList.contains('in-auto')){
+      st.autoIn=!st.autoIn;
+      ainBtn.textContent=st.autoIn?'■ Stop inputs':'▶ Auto inputs';
+      ainBtn.setAttribute('aria-pressed',String(st.autoIn));
+    }else if(b.dataset.act==='mode'){st.down^=1;renderControls();render();}
+    else if(b.dataset.act==='john'){st.john^=1;reset();renderControls();render();}
+    else if(b.dataset.act==='din'){st.autoIn=false;if(ainBtn){ainBtn.textContent='▶ Auto inputs';ainBtn.setAttribute('aria-pressed','false');}st.din^=1;renderControls();render();}
+    else if(b.dataset.act==='load'){st.autoIn=false;if(ainBtn){ainBtn.textContent='▶ Auto inputs';ainBtn.setAttribute('aria-pressed','false');}st.load^=1;renderControls();render();}
+    else if(b.dataset.p!==undefined){st.autoIn=false;if(ainBtn){ainBtn.textContent='▶ Auto inputs';ainBtn.setAttribute('aria-pressed','false');}st.p[+b.dataset.p]^=1;renderControls();render();}
+  });
+  host.addEventListener('change',e=>{
+    if(e.target.dataset.act==='mod'){st.mod=+e.target.value;reset();render();}
+  });
+
+  new IntersectionObserver(es=>es.forEach(e=>st.vis=e.isIntersecting),{rootMargin:'120px'}).observe(host);
+  renderControls();
+  snap();
+  render();
+  TIMERS.push(()=>{if(st.auto&&st.vis)pulseClock();});
+}
+
+$$('.sim[data-sim]').forEach(makeSim);
+const iv=setInterval(()=>TIMERS.forEach(fn=>fn()),1000);
+
+$('#gp').addEventListener('click',e=>{
+  const b=e.target, paused=b.getAttribute('aria-pressed')==='true';
+  b.setAttribute('aria-pressed',String(!paused));
+  b.textContent=paused?'Pause all':'Paused';
+  $$('.clk-auto').forEach(ab=>{
+    if(!paused&&ab.getAttribute('aria-pressed')==='true')ab.click();
+  });
+});
+
+/* ---------- Memory Capacity Calculator ---------- */
+function calcMem(){
+  const n=+$('#memN').value, m=+$('#memM').value;
+  const words=1<<n, bits=words*m, bytes=bits/8;
+  const fmt=v=>v>=1024?(v/1024)+'K':v;
+  $('#memCalcOut').textContent=`${n} address lines → 2^${n} = ${words.toLocaleString()} locations × ${m}-bit word = ${bits.toLocaleString()} bits (${bytes>=1024?(bytes/1024)+' KB':bytes+' Bytes'}) · Notation: ${fmt(words)} × ${m}`;
+}
+$('#memN').addEventListener('change',calcMem);
+$('#memM').addEventListener('change',calcMem);
+calcMem();
+
+/* ---------- 8x4 RAM Simulator ---------- */
+(()=>{
+  let addr=2, data=[1,0,1,0];
+  const mem=Array.from({length:8},(_,i)=>[(i>>3)&1,(i>>2)&1,(i>>1)&1,i&1]);
+  let out=[...mem[addr]];
+
+  function drawRam(){
+    $('#ramAddrBtns').innerHTML=`<span>Addr:</span>`+[0,1,2,3,4,5,6,7].map(a=>
+      `<button type="button" class="tg" data-ra="${a}" aria-pressed="${a===addr}">${a.toString(2).padStart(3,'0')}</button>`
+    ).join('');
+    $('#ramDataBtns').innerHTML=`<span>Data In:</span>`+data.map((d,i)=>
+      `<button type="button" class="tg" data-rd="${i}" aria-pressed="${!!d}">D${3-i}=${d}</button>`
+    ).join('');
+    $('#ramLeds').innerHTML=`<span class="led amb on">ADDR ${addr.toString(2).padStart(3,'0')}</span>`+
+      out.map((v,i)=>`<span class="led${v?' on':''}">Out${3-i}=${v}</span>`).join('');
+    $('#ramCells').innerHTML=mem.map((row,i)=>
+      `<div class="mcell${i===addr?' sel':''}" data-cell="${i}"><span class="addr">Addr ${i} (${i.toString(2).padStart(3,'0')})</span>${row.join('')}</div>`
+    ).join('');
+  }
+
+  $('#ramSim').addEventListener('click',e=>{
+    const b=e.target.closest('button'), cell=e.target.closest('[data-cell]');
+    if(cell){addr=+cell.dataset.cell;out=[...mem[addr]];$('#ramMsg').textContent=`Selected address ${addr} (${addr.toString(2).padStart(3,'0')}).`;drawRam();return;}
+    if(!b)return;
+    if(b.dataset.ra!==undefined){addr=+b.dataset.ra;drawRam();}
+    else if(b.dataset.rd!==undefined){data[+b.dataset.rd]^=1;drawRam();}
+    else if(b.id==='ramWrite'){
+      mem[addr]=[...data];out=[...data];
+      $('#ramMsg').textContent=`WRITE (WE): Stored ${data.join('')} at Address ${addr} (${addr.toString(2).padStart(3,'0')}).`;
+      drawRam();
+    }else if(b.id==='ramRead'){
+      out=[...mem[addr]];
+      $('#ramMsg').textContent=`READ (RD): Address ${addr} (${addr.toString(2).padStart(3,'0')}) → Data Out = ${out.join('')}.`;
+      drawRam();
+    }else if(b.id==='ramClear'){
+      mem.forEach(r=>r.fill(0));out=[0,0,0,0];
+      $('#ramMsg').textContent='All 8 RAM locations cleared to 0000.';
+      drawRam();
+    }
+  });
+  drawRam();
+})();
+
+/* ---------- 8x4 ROM Matrix Simulator ---------- */
+(()=>{
+  const tableData=[[0,0,0,1],[0,0,1,0],[0,1,0,0],[1,0,0,0],[1,0,1,0],[1,1,0,0],[1,1,1,0],[1,1,1,1]];
+  let addr=0;
+  function drawRom(){
+    $('#romAddrBtns').innerHTML=`<span>Address (A2 A1 A0):</span>`+tableData.map((_,i)=>
+      `<button type="button" class="tg" data-roa="${i}" aria-pressed="${i===addr}">${i.toString(2).padStart(3,'0')}</button>`
+    ).join('');
+    const w=tableData[addr];
+    $('#romLeds').innerHTML=`<span class="led amb on">W${addr} ACTIVE</span>`+
+      w.map((v,i)=>`<span class="led${v?' on':''}">D${3-i}=${v}</span>`).join('');
+    $('#romMsg').textContent=`Address ${addr.toString(2).padStart(3,'0')} selected → Decoder activates Word Line W${addr} → Stored ROM word = ${w.join('')}.`;
+    $('#romTable').innerHTML=`<thead><tr><th>Word Line</th><th>A2 A1 A0</th><th>D3</th><th>D2</th><th>D1</th><th>D0</th><th>Hex</th></tr></thead><tbody>`+
+      tableData.map((r,i)=>{
+        const hex=parseInt(r.join(''),2).toString(16).toUpperCase();
+        return `<tr class="${i===addr?'cur':''}" data-roa="${i}" style="cursor:pointer"><td>W${i}</td><td>${i.toString(2).padStart(3,'0')}</td>`+
+          r.map(v=>`<td class="${v?'fuse':''}">${v?'● (1)':'0'}</td>`).join('')+`<td>0x${hex}</td></tr>`;
+      }).join('')+`</tbody>`;
+  }
+  $('#romSim').addEventListener('click',e=>{
+    const el=e.target.closest('[data-roa]');
+    if(!el)return;
+    addr=+el.dataset.roa;
+    drawRom();
+  });
+  drawRom();
+})();
+
+})();
+</script>
+</body>
+</html>
